@@ -1,0 +1,124 @@
+#!/usr/bin/env node
+/**
+ * Builds `data/seed.json` from `tools/catalog.mjs` and optionally compiles a
+ * `node:sqlite` GTFS database or syncs seed copies into `docs/transit.json` and
+ * `python/shadojus_transit_radar/seed.json`.
+ *
+ * Usage:
+ *   node tools/build-data.mjs [--sync] [--sqlite <path>] [--gtfs-dir <dir>]
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { HUBS, COUNTRY_TZ, CITY_TZ, LINES, FEEDS } from "./catalog.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+
+export function buildSeedObject() {
+  const stops = HUBS.map(([id, name, city, country, lat, lng, modes, extra = {}]) => {
+    const tz = CITY_TZ[city] ?? COUNTRY_TZ[country] ?? "UTC";
+    const stop = {
+      id,
+      name,
+      city,
+      country,
+      lat,
+      lng,
+      modes: [...modes],
+      tz,
+    };
+    if (extra.uic) stop.uic = extra.uic;
+    if (extra.entur) stop.entur = extra.entur;
+    return stop;
+  });
+
+  const stopIds = new Set(stops.map((s) => s.id));
+
+  const lines = LINES.map(([id, short, mode, agency, country, headsign, days, first, last, headwayMin, rawStops]) => {
+    const lineStops = rawStops.map(([stopId, offsetMin]) => {
+      if (!stopIds.has(stopId)) {
+        throw new Error(`Line ${id} references unknown stop ${stopId}`);
+      }
+      return { id: stopId, offsetMin };
+    });
+    return {
+      id,
+      short,
+      mode,
+      agency,
+      country,
+      headsign,
+      days: [...days],
+      first,
+      last,
+      headwayMin,
+      stops: lineStops,
+    };
+  });
+
+  const feeds = FEEDS.map(([id, name, country, provider, license, format, realtime, url, urlKind, authRequired]) => ({
+    id,
+    name,
+    country,
+    provider,
+    license,
+    format,
+    realtime,
+    url,
+    urlKind,
+    authRequired,
+  }));
+
+  return {
+    schema: "open-transit-radar/seed@1",
+    generatedAt: "2026-11-28T00:00:00Z",
+    license: "MIT",
+    note: "Curated global rail/metro hubs, official open GTFS/GTFS-RT feed catalog, and illustrative sample timetable patterns.",
+    stops,
+    lines,
+    feeds,
+  };
+}
+
+export function writeSeed({ sync = false } = {}) {
+  const seed = buildSeedObject();
+  const json = JSON.stringify(seed, null, 2) + "\n";
+  const outPath = path.join(ROOT, "data", "seed.json");
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, json, "utf8");
+
+  if (sync) {
+    const targets = [
+      path.join(ROOT, "docs", "transit.json"),
+      path.join(ROOT, "python", "shadojus_transit_radar", "seed.json"),
+    ];
+    for (const target of targets) {
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, json, "utf8");
+    }
+  }
+  return { outPath, stops: seed.stops.length, lines: seed.lines.length, feeds: seed.feeds.length };
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const args = process.argv.slice(2);
+  const sync = args.includes("--sync");
+  const gtfsIdx = args.indexOf("--gtfs-dir");
+  const sqliteIdx = args.indexOf("--sqlite");
+
+  const result = writeSeed({ sync });
+  console.log(
+    `[build-data] Wrote ${result.outPath} (${result.stops} stops, ${result.lines} lines, ${result.feeds} feeds)` +
+      (sync ? " + synced to docs/ & python/" : "")
+  );
+
+  if (gtfsIdx !== -1 && sqliteIdx !== -1) {
+    const gtfsDir = path.resolve(args[gtfsIdx + 1]);
+    const sqlitePath = path.resolve(args[sqliteIdx + 1]);
+    const { importGtfsDirectory } = await import("../src/gtfs.mjs");
+    const stats = importGtfsDirectory(gtfsDir, sqlitePath);
+    console.log(`[build-data] Imported GTFS from ${gtfsDir} -> ${sqlitePath}:`, stats);
+  }
+}

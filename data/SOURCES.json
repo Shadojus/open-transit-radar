@@ -1,0 +1,125 @@
+{
+  "schema": "open-transit-radar/sources@1",
+  "project": "@shadojus/open-transit-radar",
+  "license": "MIT",
+  "updatedAt": "2026-11-28T00:00:00Z",
+  "allowlistedLiveHosts": [
+    "api.entur.io",
+    "transport.opendata.ch",
+    "api.opentransportdata.swiss"
+  ],
+  "sources": [
+    {
+      "id": "mobility-database",
+      "name": "Mobility Database (MobilityData)",
+      "region": "Global",
+      "license": "CC0-1.0",
+      "url": "https://mobilitydatabase.org/",
+      "apiUrl": "https://api.mobilitydatabase.org/v1/gtfs_feeds",
+      "formats": ["GTFS", "GTFS-RT", "CATALOG"],
+      "attribution": "MobilityData Mobility Database (CC0-1.0)"
+    },
+    {
+      "id": "delfi-de",
+      "name": "DELFI Germany / gtfs.de",
+      "region": "DE",
+      "license": "CC-BY-4.0",
+      "url": "https://www.opendata-oepnv.de/",
+      "apiUrl": "https://download.gtfs.de/germany/free/latest.zip",
+      "formats": ["GTFS", "GTFS-RT"],
+      "attribution": "DELFI e.V. / gtfs.de (CC-BY-4.0)"
+    },
+    {
+      "id": "opentransportdata-ch",
+      "name": "OpenTransportData.swiss & transport.opendata.ch",
+      "region": "CH",
+      "license": "Open use (attribution required)",
+      "url": "https://opentransportdata.swiss/",
+      "apiUrl": "https://transport.opendata.ch/v1/stationboard",
+      "formats": ["GTFS", "GTFS-RT", "JSON"],
+      "attribution": "OpenTransportData.swiss / SBB / transport.opendata.ch"
+    },
+    {
+      "id": "entur-no",
+      "name": "Entur Norway (Journey Planner v3 & GTFS)",
+      "region": "NO",
+      "license": "NLOD (Norwegian Licence for Open Government Data)",
+      "url": "https://developer.entur.org/",
+      "apiUrl": "https://api.entur.io/journey-planner/v3/graphql",
+      "formats": ["GTFS", "GTFS-RT", "GraphQL"],
+      "attribution": "Entur AS (NLOD)"
+    },
+    {
+      "id": "transport-data-gouv-fr",
+      "name": "transport.data.gouv.fr / SNCF Open Data",
+      "region": "FR",
+      "license": "ODbL-1.0 / Licence Ouverte 2.0",
+      "url": "https://transport.data.gouv.fr/",
+      "formats": ["GTFS", "GTFS-RT"],
+      "attribution": "SNCF / transport.data.gouv.fr"
+    },
+    {
+      "id": "dft-tfl-gb",
+      "name": "UK DfT BODS / Transport for London",
+      "region": "GB",
+      "license": "OGL-UK-3.0",
+      "url": "https://api.tfl.gov.uk/",
+      "formats": ["GTFS-RT", "JSON"],
+      "attribution": "Powered by TfL Open Data & DfT BODS (OGL v3)"
+    },
+    {
+      "id": "trafiklab-se",
+      "name": "Trafiklab / Samtrafiken Sweden",
+      "region": "SE",
+      "license": "CC0-1.0",
+      "url": "https://www.trafiklab.se/api/gtfs-sweden/",
+      "formats": ["GTFS", "GTFS-RT"],
+      "attribution": "Samtrafiken / Trafiklab (CC0-1.0)"
+    },
+    {
+      "id": "digitransit-fi",
+      "name": "HSL & Digitransit Finland",
+      "region": "FI",
+      "license": "CC-BY-4.0",
+      "url": "https://digitransit.fi/en/developers/",
+      "formats": ["GTFS", "GTFS-RT", "GraphQL"],
+      "attribution": "HSL / Fintraffic Digitransit (CC-BY-4.0)"
+    },
+    {
+      "id": "ovapi-nl",
+      "name": "OVapi / NDOV Netherlands",
+      "region": "NL",
+      "license": "CC0-1.0",
+      "url": "https://gtfs.ovapi.nl/",
+      "formats": ["GTFS", "GTFS-RT"],
+      "attribution": "NDOV / OVapi (CC0-1.0)"
+    },
+    {
+      "id": "us-agencies",
+      "name": "US Open Transit Agencies (MTA, MBTA, CTA, BART, KCM, WMATA)",
+      "region": "US",
+      "license": "Agency Open Data Terms",
+      "url": "https://mobilitydatabase.org/",
+      "formats": ["GTFS", "GTFS-RT"],
+      "attribution": "MTA, MBTA, CTA, BART, King County Metro, WMATA"
+    },
+    {
+      "id": "gtfs-jp",
+      "name": "GTFS-JP Data Repository & ODPT Japan",
+      "region": "JP",
+      "license": "CC-BY-4.0 / Per dataset",
+      "url": "https://www.gtfs-data.jp/",
+      "formats": ["GTFS", "API"],
+      "attribution": "gtfs-data.jp / ODPT"
+    },
+    {
+      "id": "au-agencies",
+      "name": "Australian Open Transit (TfNSW, PTV, TransLink)",
+      "region": "AU",
+      "license": "CC-BY-4.0",
+      "url": "https://opendata.transport.nsw.gov.au/",
+      "formats": ["GTFS", "GTFS-RT"],
+      "attribution": "Transport for NSW, Transport Victoria, TransLink QLD (CC-BY-4.0)"
+    }
+  ]
+}

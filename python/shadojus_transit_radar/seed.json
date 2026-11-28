@@ -1,0 +1,2861 @@
+{
+  "schema": "open-transit-radar/seed@1",
+  "generatedAt": "2026-11-28T00:00:00Z",
+  "license": "MIT",
+  "note": "Curated global rail/metro hubs, official open GTFS/GTFS-RT feed catalog, and illustrative sample timetable patterns.",
+  "stops": [
+    {
+      "id": "de-ber-hbf",
+      "name": "Berlin Hbf",
+      "city": "Berlin",
+      "country": "DE",
+      "lat": 52.525,
+      "lng": 13.3694,
+      "modes": [
+        "rail",
+        "metro",
+        "tram"
+      ],
+      "tz": "Europe/Berlin"
+    },
+    {
+      "id": "de-muc-hbf",
+      "name": "München Hbf",
+      "city": "München",
+      "country": "DE",
+      "lat": 48.1403,
+      "lng": 11.56,
+      "modes": [
+        "rail",
+        "metro",
+        "tram"
+      ],
+      "tz": "Europe/Berlin"
+    },
+    {
+      "id": "de-fra-hbf",
+      "name": "Frankfurt (Main) Hbf",
+      "city": "Frankfurt am Main",
+      "country": "DE",
+      "lat": 50.1071,
+      "lng": 8.6638,
+      "modes": [
+        "rail",
+        "metro",
+        "tram"
+      ],
+      "tz": "Europe/Berlin"
+    },
+    {
+      "id": "de-ham-hbf",
+      "name": "Hamburg Hbf",
+      "city": "Hamburg",
+      "country": "DE",
+      "lat": 53.5527,
+      "lng": 10.0066,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Europe/Berlin"
+    },
+    {
+      "id": "de-cgn-hbf",
+      "name": "Köln Hbf",
+      "city": "Köln",
+      "country": "DE",
+      "lat": 50.943,
+      "lng": 6.9589,
+      "modes": [
+        "rail",
+        "tram"
+      ],
+      "tz": "Europe/Berlin"
+    },
+    {
+      "id": "de-str-hbf",
+      "name": "Stuttgart Hbf",
+      "city": "Stuttgart",
+      "country": "DE",
+      "lat": 48.784,
+      "lng": 9.1816,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Europe/Berlin"
+    },
+    {
+      "id": "de-dus-hbf",
+      "name": "Düsseldorf Hbf",
+      "city": "Düsseldorf",
+      "country": "DE",
+      "lat": 51.22,
+      "lng": 6.7942,
+      "modes": [
+        "rail",
+        "metro",
+        "tram"
+      ],
+      "tz": "Europe/Berlin"
+    },
+    {
+      "id": "de-lej-hbf",
+      "name": "Leipzig Hbf",
+      "city": "Leipzig",
+      "country": "DE",
+      "lat": 51.3455,
+      "lng": 12.3811,
+      "modes": [
+        "rail",
+        "tram"
+      ],
+      "tz": "Europe/Berlin"
+    },
+    {
+      "id": "de-haj-hbf",
+      "name": "Hannover Hbf",
+      "city": "Hannover",
+      "country": "DE",
+      "lat": 52.3766,
+      "lng": 9.741,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Europe/Berlin"
+    },
+    {
+      "id": "de-nue-hbf",
+      "name": "Nürnberg Hbf",
+      "city": "Nürnberg",
+      "country": "DE",
+      "lat": 49.4456,
+      "lng": 11.0829,
+      "modes": [
+        "rail",
+        "metro",
+        "tram"
+      ],
+      "tz": "Europe/Berlin"
+    },
+    {
+      "id": "at-vie-hbf",
+      "name": "Wien Hbf",
+      "city": "Wien",
+      "country": "AT",
+      "lat": 48.1853,
+      "lng": 16.377,
+      "modes": [
+        "rail",
+        "metro",
+        "tram"
+      ],
+      "tz": "Europe/Vienna"
+    },
+    {
+      "id": "at-vie-west",
+      "name": "Wien Westbahnhof",
+      "city": "Wien",
+      "country": "AT",
+      "lat": 48.1966,
+      "lng": 16.3374,
+      "modes": [
+        "rail",
+        "metro",
+        "tram"
+      ],
+      "tz": "Europe/Vienna"
+    },
+    {
+      "id": "at-szg-hbf",
+      "name": "Salzburg Hbf",
+      "city": "Salzburg",
+      "country": "AT",
+      "lat": 47.813,
+      "lng": 13.0457,
+      "modes": [
+        "rail",
+        "bus"
+      ],
+      "tz": "Europe/Vienna"
+    },
+    {
+      "id": "at-inn-hbf",
+      "name": "Innsbruck Hbf",
+      "city": "Innsbruck",
+      "country": "AT",
+      "lat": 47.2634,
+      "lng": 11.4009,
+      "modes": [
+        "rail",
+        "tram",
+        "bus"
+      ],
+      "tz": "Europe/Vienna"
+    },
+    {
+      "id": "at-grz-hbf",
+      "name": "Graz Hbf",
+      "city": "Graz",
+      "country": "AT",
+      "lat": 47.0724,
+      "lng": 15.417,
+      "modes": [
+        "rail",
+        "tram"
+      ],
+      "tz": "Europe/Vienna"
+    },
+    {
+      "id": "at-lnz-hbf",
+      "name": "Linz Hbf",
+      "city": "Linz",
+      "country": "AT",
+      "lat": 48.2903,
+      "lng": 14.2915,
+      "modes": [
+        "rail",
+        "tram"
+      ],
+      "tz": "Europe/Vienna"
+    },
+    {
+      "id": "ch-zrh-hb",
+      "name": "Zürich HB",
+      "city": "Zürich",
+      "country": "CH",
+      "lat": 47.3779,
+      "lng": 8.5403,
+      "modes": [
+        "rail",
+        "tram"
+      ],
+      "tz": "Europe/Zurich",
+      "uic": "8503000"
+    },
+    {
+      "id": "ch-ber",
+      "name": "Bern",
+      "city": "Bern",
+      "country": "CH",
+      "lat": 46.9489,
+      "lng": 7.4391,
+      "modes": [
+        "rail",
+        "tram"
+      ],
+      "tz": "Europe/Zurich",
+      "uic": "8507000"
+    },
+    {
+      "id": "ch-bsl-sbb",
+      "name": "Basel SBB",
+      "city": "Basel",
+      "country": "CH",
+      "lat": 47.5476,
+      "lng": 7.5897,
+      "modes": [
+        "rail",
+        "tram"
+      ],
+      "tz": "Europe/Zurich",
+      "uic": "8500010"
+    },
+    {
+      "id": "ch-gva",
+      "name": "Genève-Cornavin",
+      "city": "Genève",
+      "country": "CH",
+      "lat": 46.2102,
+      "lng": 6.1424,
+      "modes": [
+        "rail",
+        "tram"
+      ],
+      "tz": "Europe/Zurich",
+      "uic": "8501008"
+    },
+    {
+      "id": "ch-lau",
+      "name": "Lausanne",
+      "city": "Lausanne",
+      "country": "CH",
+      "lat": 46.5168,
+      "lng": 6.6298,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Europe/Zurich",
+      "uic": "8501120"
+    },
+    {
+      "id": "ch-luz",
+      "name": "Luzern",
+      "city": "Luzern",
+      "country": "CH",
+      "lat": 47.0502,
+      "lng": 8.3101,
+      "modes": [
+        "rail",
+        "bus",
+        "ferry"
+      ],
+      "tz": "Europe/Zurich",
+      "uic": "8505000"
+    },
+    {
+      "id": "ch-lug",
+      "name": "Lugano",
+      "city": "Lugano",
+      "country": "CH",
+      "lat": 46.005,
+      "lng": 8.9469,
+      "modes": [
+        "rail",
+        "bus"
+      ],
+      "tz": "Europe/Zurich",
+      "uic": "8505300"
+    },
+    {
+      "id": "ch-wti",
+      "name": "Winterthur",
+      "city": "Winterthur",
+      "country": "CH",
+      "lat": 47.5002,
+      "lng": 8.7236,
+      "modes": [
+        "rail",
+        "bus"
+      ],
+      "tz": "Europe/Zurich",
+      "uic": "8506000"
+    },
+    {
+      "id": "fr-par-lyon",
+      "name": "Paris Gare de Lyon",
+      "city": "Paris",
+      "country": "FR",
+      "lat": 48.8443,
+      "lng": 2.3744,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Europe/Paris"
+    },
+    {
+      "id": "fr-par-nord",
+      "name": "Paris Gare du Nord",
+      "city": "Paris",
+      "country": "FR",
+      "lat": 48.8809,
+      "lng": 2.3553,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Europe/Paris"
+    },
+    {
+      "id": "fr-par-est",
+      "name": "Paris Gare de l'Est",
+      "city": "Paris",
+      "country": "FR",
+      "lat": 48.8768,
+      "lng": 2.3593,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Europe/Paris"
+    },
+    {
+      "id": "fr-par-mont",
+      "name": "Paris Montparnasse",
+      "city": "Paris",
+      "country": "FR",
+      "lat": 48.8412,
+      "lng": 2.3207,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Europe/Paris"
+    },
+    {
+      "id": "fr-par-stl",
+      "name": "Paris Saint-Lazare",
+      "city": "Paris",
+      "country": "FR",
+      "lat": 48.8761,
+      "lng": 2.3249,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Europe/Paris"
+    },
+    {
+      "id": "fr-par-chatelet",
+      "name": "Châtelet-Les Halles",
+      "city": "Paris",
+      "country": "FR",
+      "lat": 48.862,
+      "lng": 2.3463,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Europe/Paris"
+    },
+    {
+      "id": "fr-lyo-pd",
+      "name": "Lyon Part-Dieu",
+      "city": "Lyon",
+      "country": "FR",
+      "lat": 45.7605,
+      "lng": 4.859,
+      "modes": [
+        "rail",
+        "metro",
+        "tram"
+      ],
+      "tz": "Europe/Paris"
+    },
+    {
+      "id": "fr-mrs-stc",
+      "name": "Marseille Saint-Charles",
+      "city": "Marseille",
+      "country": "FR",
+      "lat": 43.3025,
+      "lng": 5.3806,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Europe/Paris"
+    },
+    {
+      "id": "fr-lil-eur",
+      "name": "Lille Europe",
+      "city": "Lille",
+      "country": "FR",
+      "lat": 50.6395,
+      "lng": 3.0757,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Europe/Paris"
+    },
+    {
+      "id": "fr-sxb",
+      "name": "Strasbourg",
+      "city": "Strasbourg",
+      "country": "FR",
+      "lat": 48.5851,
+      "lng": 7.7343,
+      "modes": [
+        "rail",
+        "tram"
+      ],
+      "tz": "Europe/Paris"
+    },
+    {
+      "id": "fr-bod-sj",
+      "name": "Bordeaux Saint-Jean",
+      "city": "Bordeaux",
+      "country": "FR",
+      "lat": 44.826,
+      "lng": -0.5559,
+      "modes": [
+        "rail",
+        "tram"
+      ],
+      "tz": "Europe/Paris"
+    },
+    {
+      "id": "gb-lon-kgx",
+      "name": "London King's Cross",
+      "city": "London",
+      "country": "GB",
+      "lat": 51.5309,
+      "lng": -0.1233,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Europe/London"
+    },
+    {
+      "id": "gb-lon-pad",
+      "name": "London Paddington",
+      "city": "London",
+      "country": "GB",
+      "lat": 51.5154,
+      "lng": -0.1755,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Europe/London"
+    },
+    {
+      "id": "gb-lon-wat",
+      "name": "London Waterloo",
+      "city": "London",
+      "country": "GB",
+      "lat": 51.5031,
+      "lng": -0.1132,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Europe/London"
+    },
+    {
+      "id": "gb-lon-eus",
+      "name": "London Euston",
+      "city": "London",
+      "country": "GB",
+      "lat": 51.5282,
+      "lng": -0.1337,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Europe/London"
+    },
+    {
+      "id": "gb-lon-stp",
+      "name": "London St Pancras International",
+      "city": "London",
+      "country": "GB",
+      "lat": 51.5322,
+      "lng": -0.1263,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Europe/London"
+    },
+    {
+      "id": "gb-lon-liv",
+      "name": "London Liverpool Street",
+      "city": "London",
+      "country": "GB",
+      "lat": 51.5178,
+      "lng": -0.0823,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Europe/London"
+    },
+    {
+      "id": "gb-man-pic",
+      "name": "Manchester Piccadilly",
+      "city": "Manchester",
+      "country": "GB",
+      "lat": 53.477,
+      "lng": -2.2309,
+      "modes": [
+        "rail",
+        "tram"
+      ],
+      "tz": "Europe/London"
+    },
+    {
+      "id": "gb-bhm-new",
+      "name": "Birmingham New Street",
+      "city": "Birmingham",
+      "country": "GB",
+      "lat": 52.4778,
+      "lng": -1.8984,
+      "modes": [
+        "rail",
+        "tram"
+      ],
+      "tz": "Europe/London"
+    },
+    {
+      "id": "gb-edi-wav",
+      "name": "Edinburgh Waverley",
+      "city": "Edinburgh",
+      "country": "GB",
+      "lat": 55.952,
+      "lng": -3.19,
+      "modes": [
+        "rail",
+        "tram"
+      ],
+      "tz": "Europe/London"
+    },
+    {
+      "id": "gb-gla-cen",
+      "name": "Glasgow Central",
+      "city": "Glasgow",
+      "country": "GB",
+      "lat": 55.859,
+      "lng": -4.2582,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Europe/London"
+    },
+    {
+      "id": "gb-lds",
+      "name": "Leeds",
+      "city": "Leeds",
+      "country": "GB",
+      "lat": 53.7945,
+      "lng": -1.5477,
+      "modes": [
+        "rail",
+        "bus"
+      ],
+      "tz": "Europe/London"
+    },
+    {
+      "id": "no-osl-s",
+      "name": "Oslo S",
+      "city": "Oslo",
+      "country": "NO",
+      "lat": 59.911,
+      "lng": 10.7528,
+      "modes": [
+        "rail",
+        "metro",
+        "tram"
+      ],
+      "tz": "Europe/Oslo",
+      "entur": "NSR:StopPlace:59872"
+    },
+    {
+      "id": "no-osl-nat",
+      "name": "Nationaltheatret",
+      "city": "Oslo",
+      "country": "NO",
+      "lat": 59.9146,
+      "lng": 10.7339,
+      "modes": [
+        "rail",
+        "metro",
+        "tram"
+      ],
+      "tz": "Europe/Oslo",
+      "entur": "NSR:StopPlace:58366"
+    },
+    {
+      "id": "no-bgo",
+      "name": "Bergen stasjon",
+      "city": "Bergen",
+      "country": "NO",
+      "lat": 60.3896,
+      "lng": 5.3338,
+      "modes": [
+        "rail",
+        "tram"
+      ],
+      "tz": "Europe/Oslo",
+      "entur": "NSR:StopPlace:548"
+    },
+    {
+      "id": "no-trd-s",
+      "name": "Trondheim S",
+      "city": "Trondheim",
+      "country": "NO",
+      "lat": 63.4363,
+      "lng": 10.3989,
+      "modes": [
+        "rail",
+        "bus"
+      ],
+      "tz": "Europe/Oslo",
+      "entur": "NSR:StopPlace:41137"
+    },
+    {
+      "id": "no-svg",
+      "name": "Stavanger stasjon",
+      "city": "Stavanger",
+      "country": "NO",
+      "lat": 58.97,
+      "lng": 5.7331,
+      "modes": [
+        "rail",
+        "bus",
+        "ferry"
+      ],
+      "tz": "Europe/Oslo"
+    },
+    {
+      "id": "no-osl-gardermoen",
+      "name": "Oslo lufthavn",
+      "city": "Gardermoen",
+      "country": "NO",
+      "lat": 60.1939,
+      "lng": 11.0833,
+      "modes": [
+        "rail"
+      ],
+      "tz": "Europe/Oslo"
+    },
+    {
+      "id": "se-sto-c",
+      "name": "Stockholm Centralstation",
+      "city": "Stockholm",
+      "country": "SE",
+      "lat": 59.3303,
+      "lng": 18.0586,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Europe/Stockholm"
+    },
+    {
+      "id": "se-sto-tcentralen",
+      "name": "T-Centralen",
+      "city": "Stockholm",
+      "country": "SE",
+      "lat": 59.3314,
+      "lng": 18.0612,
+      "modes": [
+        "metro"
+      ],
+      "tz": "Europe/Stockholm"
+    },
+    {
+      "id": "se-got-c",
+      "name": "Göteborg Centralstation",
+      "city": "Göteborg",
+      "country": "SE",
+      "lat": 57.7089,
+      "lng": 11.9729,
+      "modes": [
+        "rail",
+        "tram"
+      ],
+      "tz": "Europe/Stockholm"
+    },
+    {
+      "id": "se-mmx-c",
+      "name": "Malmö Centralstation",
+      "city": "Malmö",
+      "country": "SE",
+      "lat": 55.6097,
+      "lng": 13.0007,
+      "modes": [
+        "rail",
+        "bus"
+      ],
+      "tz": "Europe/Stockholm"
+    },
+    {
+      "id": "se-upp-c",
+      "name": "Uppsala Centralstation",
+      "city": "Uppsala",
+      "country": "SE",
+      "lat": 59.8586,
+      "lng": 17.6475,
+      "modes": [
+        "rail",
+        "bus"
+      ],
+      "tz": "Europe/Stockholm"
+    },
+    {
+      "id": "se-lnd-c",
+      "name": "Lund Centralstation",
+      "city": "Lund",
+      "country": "SE",
+      "lat": 55.7068,
+      "lng": 13.1866,
+      "modes": [
+        "rail",
+        "bus"
+      ],
+      "tz": "Europe/Stockholm"
+    },
+    {
+      "id": "fi-hel-rata",
+      "name": "Helsinki Central Railway Station",
+      "city": "Helsinki",
+      "country": "FI",
+      "lat": 60.1719,
+      "lng": 24.9414,
+      "modes": [
+        "rail",
+        "metro",
+        "tram"
+      ],
+      "tz": "Europe/Helsinki"
+    },
+    {
+      "id": "fi-hel-rautatientori",
+      "name": "Rautatientori (metro)",
+      "city": "Helsinki",
+      "country": "FI",
+      "lat": 60.1707,
+      "lng": 24.9443,
+      "modes": [
+        "metro",
+        "tram"
+      ],
+      "tz": "Europe/Helsinki"
+    },
+    {
+      "id": "fi-hel-airport",
+      "name": "Helsinki Airport",
+      "city": "Vantaa",
+      "country": "FI",
+      "lat": 60.3172,
+      "lng": 24.9633,
+      "modes": [
+        "rail"
+      ],
+      "tz": "Europe/Helsinki"
+    },
+    {
+      "id": "fi-tre",
+      "name": "Tampere",
+      "city": "Tampere",
+      "country": "FI",
+      "lat": 61.4985,
+      "lng": 23.774,
+      "modes": [
+        "rail",
+        "tram"
+      ],
+      "tz": "Europe/Helsinki"
+    },
+    {
+      "id": "fi-tku",
+      "name": "Turku Central",
+      "city": "Turku",
+      "country": "FI",
+      "lat": 60.4545,
+      "lng": 22.2527,
+      "modes": [
+        "rail",
+        "bus"
+      ],
+      "tz": "Europe/Helsinki"
+    },
+    {
+      "id": "fi-oul",
+      "name": "Oulu",
+      "city": "Oulu",
+      "country": "FI",
+      "lat": 65.0106,
+      "lng": 25.4846,
+      "modes": [
+        "rail",
+        "bus"
+      ],
+      "tz": "Europe/Helsinki"
+    },
+    {
+      "id": "nl-ams-cs",
+      "name": "Amsterdam Centraal",
+      "city": "Amsterdam",
+      "country": "NL",
+      "lat": 52.3791,
+      "lng": 4.9003,
+      "modes": [
+        "rail",
+        "metro",
+        "tram",
+        "ferry"
+      ],
+      "tz": "Europe/Amsterdam"
+    },
+    {
+      "id": "nl-rtd-cs",
+      "name": "Rotterdam Centraal",
+      "city": "Rotterdam",
+      "country": "NL",
+      "lat": 51.9244,
+      "lng": 4.4694,
+      "modes": [
+        "rail",
+        "metro",
+        "tram"
+      ],
+      "tz": "Europe/Amsterdam"
+    },
+    {
+      "id": "nl-ut-cs",
+      "name": "Utrecht Centraal",
+      "city": "Utrecht",
+      "country": "NL",
+      "lat": 52.0894,
+      "lng": 5.1101,
+      "modes": [
+        "rail",
+        "tram"
+      ],
+      "tz": "Europe/Amsterdam"
+    },
+    {
+      "id": "nl-gvc",
+      "name": "Den Haag Centraal",
+      "city": "Den Haag",
+      "country": "NL",
+      "lat": 52.0806,
+      "lng": 4.3247,
+      "modes": [
+        "rail",
+        "tram"
+      ],
+      "tz": "Europe/Amsterdam"
+    },
+    {
+      "id": "nl-shl",
+      "name": "Schiphol Airport",
+      "city": "Schiphol",
+      "country": "NL",
+      "lat": 52.3094,
+      "lng": 4.7611,
+      "modes": [
+        "rail",
+        "bus"
+      ],
+      "tz": "Europe/Amsterdam"
+    },
+    {
+      "id": "nl-ehv",
+      "name": "Eindhoven Centraal",
+      "city": "Eindhoven",
+      "country": "NL",
+      "lat": 51.4433,
+      "lng": 5.4813,
+      "modes": [
+        "rail",
+        "bus"
+      ],
+      "tz": "Europe/Amsterdam"
+    },
+    {
+      "id": "us-nyc-penn",
+      "name": "New York Penn Station",
+      "city": "New York",
+      "country": "US",
+      "lat": 40.7506,
+      "lng": -73.9935,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "America/New_York"
+    },
+    {
+      "id": "us-nyc-gct",
+      "name": "Grand Central Terminal",
+      "city": "New York",
+      "country": "US",
+      "lat": 40.7527,
+      "lng": -73.9772,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "America/New_York"
+    },
+    {
+      "id": "us-was-union",
+      "name": "Washington Union Station",
+      "city": "Washington",
+      "country": "US",
+      "lat": 38.8973,
+      "lng": -77.0063,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "America/New_York"
+    },
+    {
+      "id": "us-chi-union",
+      "name": "Chicago Union Station",
+      "city": "Chicago",
+      "country": "US",
+      "lat": 41.8789,
+      "lng": -87.6403,
+      "modes": [
+        "rail",
+        "bus"
+      ],
+      "tz": "America/Chicago"
+    },
+    {
+      "id": "us-bos-south",
+      "name": "Boston South Station",
+      "city": "Boston",
+      "country": "US",
+      "lat": 42.3519,
+      "lng": -71.0552,
+      "modes": [
+        "rail",
+        "metro",
+        "bus"
+      ],
+      "tz": "America/New_York"
+    },
+    {
+      "id": "us-lax-union",
+      "name": "Los Angeles Union Station",
+      "city": "Los Angeles",
+      "country": "US",
+      "lat": 34.056,
+      "lng": -118.2365,
+      "modes": [
+        "rail",
+        "metro",
+        "bus"
+      ],
+      "tz": "America/Los_Angeles"
+    },
+    {
+      "id": "us-sfo-4th",
+      "name": "San Francisco 4th & King (Caltrain)",
+      "city": "San Francisco",
+      "country": "US",
+      "lat": 37.7767,
+      "lng": -122.3943,
+      "modes": [
+        "rail",
+        "tram"
+      ],
+      "tz": "America/Los_Angeles"
+    },
+    {
+      "id": "us-sea-king",
+      "name": "Seattle King Street Station",
+      "city": "Seattle",
+      "country": "US",
+      "lat": 47.5983,
+      "lng": -122.3299,
+      "modes": [
+        "rail",
+        "tram"
+      ],
+      "tz": "America/Los_Angeles"
+    },
+    {
+      "id": "us-phl-30th",
+      "name": "Philadelphia 30th Street Station",
+      "city": "Philadelphia",
+      "country": "US",
+      "lat": 39.9558,
+      "lng": -75.182,
+      "modes": [
+        "rail",
+        "metro",
+        "tram"
+      ],
+      "tz": "America/New_York"
+    },
+    {
+      "id": "us-atl-fivepoints",
+      "name": "Five Points (MARTA)",
+      "city": "Atlanta",
+      "country": "US",
+      "lat": 33.754,
+      "lng": -84.3915,
+      "modes": [
+        "metro",
+        "bus"
+      ],
+      "tz": "America/New_York"
+    },
+    {
+      "id": "us-pdx-union",
+      "name": "Portland Union Station",
+      "city": "Portland",
+      "country": "US",
+      "lat": 45.5289,
+      "lng": -122.6769,
+      "modes": [
+        "rail",
+        "bus"
+      ],
+      "tz": "America/Los_Angeles"
+    },
+    {
+      "id": "jp-tyo",
+      "name": "Tokyo",
+      "city": "Tokyo",
+      "country": "JP",
+      "lat": 35.6812,
+      "lng": 139.7671,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Asia/Tokyo"
+    },
+    {
+      "id": "jp-shinjuku",
+      "name": "Shinjuku",
+      "city": "Tokyo",
+      "country": "JP",
+      "lat": 35.6896,
+      "lng": 139.7006,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Asia/Tokyo"
+    },
+    {
+      "id": "jp-shibuya",
+      "name": "Shibuya",
+      "city": "Tokyo",
+      "country": "JP",
+      "lat": 35.658,
+      "lng": 139.7016,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Asia/Tokyo"
+    },
+    {
+      "id": "jp-ueno",
+      "name": "Ueno",
+      "city": "Tokyo",
+      "country": "JP",
+      "lat": 35.7141,
+      "lng": 139.7774,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Asia/Tokyo"
+    },
+    {
+      "id": "jp-yokohama",
+      "name": "Yokohama",
+      "city": "Yokohama",
+      "country": "JP",
+      "lat": 35.466,
+      "lng": 139.6226,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Asia/Tokyo"
+    },
+    {
+      "id": "jp-shin-osaka",
+      "name": "Shin-Osaka",
+      "city": "Osaka",
+      "country": "JP",
+      "lat": 34.7335,
+      "lng": 135.5003,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Asia/Tokyo"
+    },
+    {
+      "id": "jp-osaka-umeda",
+      "name": "Osaka / Umeda",
+      "city": "Osaka",
+      "country": "JP",
+      "lat": 34.7025,
+      "lng": 135.4959,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Asia/Tokyo"
+    },
+    {
+      "id": "jp-kyoto",
+      "name": "Kyoto",
+      "city": "Kyoto",
+      "country": "JP",
+      "lat": 34.9858,
+      "lng": 135.7588,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Asia/Tokyo"
+    },
+    {
+      "id": "jp-nagoya",
+      "name": "Nagoya",
+      "city": "Nagoya",
+      "country": "JP",
+      "lat": 35.1709,
+      "lng": 136.8815,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Asia/Tokyo"
+    },
+    {
+      "id": "jp-hakata",
+      "name": "Hakata",
+      "city": "Fukuoka",
+      "country": "JP",
+      "lat": 33.5897,
+      "lng": 130.4207,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Asia/Tokyo"
+    },
+    {
+      "id": "jp-sapporo",
+      "name": "Sapporo",
+      "city": "Sapporo",
+      "country": "JP",
+      "lat": 43.0687,
+      "lng": 141.3508,
+      "modes": [
+        "rail",
+        "metro"
+      ],
+      "tz": "Asia/Tokyo"
+    },
+    {
+      "id": "au-syd-central",
+      "name": "Central Station",
+      "city": "Sydney",
+      "country": "AU",
+      "lat": -33.8832,
+      "lng": 151.206,
+      "modes": [
+        "rail",
+        "metro",
+        "tram"
+      ],
+      "tz": "Australia/Sydney"
+    },
+    {
+      "id": "au-syd-circular",
+      "name": "Circular Quay",
+      "city": "Sydney",
+      "country": "AU",
+      "lat": -33.8613,
+      "lng": 151.2108,
+      "modes": [
+        "rail",
+        "ferry",
+        "tram"
+      ],
+      "tz": "Australia/Sydney"
+    },
+    {
+      "id": "au-mel-sx",
+      "name": "Southern Cross Station",
+      "city": "Melbourne",
+      "country": "AU",
+      "lat": -37.8183,
+      "lng": 144.9524,
+      "modes": [
+        "rail",
+        "tram",
+        "bus"
+      ],
+      "tz": "Australia/Melbourne"
+    },
+    {
+      "id": "au-mel-flinders",
+      "name": "Flinders Street Station",
+      "city": "Melbourne",
+      "country": "AU",
+      "lat": -37.8183,
+      "lng": 144.9671,
+      "modes": [
+        "rail",
+        "tram"
+      ],
+      "tz": "Australia/Melbourne"
+    },
+    {
+      "id": "au-bne-roma",
+      "name": "Roma Street Station",
+      "city": "Brisbane",
+      "country": "AU",
+      "lat": -27.4658,
+      "lng": 153.0183,
+      "modes": [
+        "rail",
+        "bus"
+      ],
+      "tz": "Australia/Brisbane"
+    },
+    {
+      "id": "au-per",
+      "name": "Perth Station",
+      "city": "Perth",
+      "country": "AU",
+      "lat": -31.9513,
+      "lng": 115.859,
+      "modes": [
+        "rail",
+        "bus"
+      ],
+      "tz": "Australia/Perth"
+    },
+    {
+      "id": "au-adl",
+      "name": "Adelaide Railway Station",
+      "city": "Adelaide",
+      "country": "AU",
+      "lat": -34.9205,
+      "lng": 138.5984,
+      "modes": [
+        "rail",
+        "tram"
+      ],
+      "tz": "Australia/Adelaide"
+    }
+  ],
+  "lines": [
+    {
+      "id": "de-ice-bm",
+      "short": "ICE 28",
+      "mode": "rail",
+      "agency": "DB Fernverkehr",
+      "country": "DE",
+      "headsign": "München Hbf",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:30",
+      "last": "21:30",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "de-ber-hbf",
+          "offsetMin": 0
+        },
+        {
+          "id": "de-lej-hbf",
+          "offsetMin": 70
+        },
+        {
+          "id": "de-nue-hbf",
+          "offsetMin": 190
+        },
+        {
+          "id": "de-muc-hbf",
+          "offsetMin": 270
+        }
+      ]
+    },
+    {
+      "id": "de-ice-hm",
+      "short": "ICE 25",
+      "mode": "rail",
+      "agency": "DB Fernverkehr",
+      "country": "DE",
+      "headsign": "Hamburg Hbf",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:00",
+      "last": "21:00",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "de-muc-hbf",
+          "offsetMin": 0
+        },
+        {
+          "id": "de-nue-hbf",
+          "offsetMin": 60
+        },
+        {
+          "id": "de-fra-hbf",
+          "offsetMin": 150
+        },
+        {
+          "id": "de-cgn-hbf",
+          "offsetMin": 235
+        },
+        {
+          "id": "de-ham-hbf",
+          "offsetMin": 360
+        }
+      ]
+    },
+    {
+      "id": "de-ice-hb",
+      "short": "ICE 10",
+      "mode": "rail",
+      "agency": "DB Fernverkehr",
+      "country": "DE",
+      "headsign": "Berlin Hbf",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:15",
+      "last": "20:15",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "de-cgn-hbf",
+          "offsetMin": 0
+        },
+        {
+          "id": "de-dus-hbf",
+          "offsetMin": 25
+        },
+        {
+          "id": "de-haj-hbf",
+          "offsetMin": 130
+        },
+        {
+          "id": "de-ber-hbf",
+          "offsetMin": 230
+        }
+      ]
+    },
+    {
+      "id": "de-s1-str",
+      "short": "S1",
+      "mode": "rail",
+      "agency": "S-Bahn Stuttgart",
+      "country": "DE",
+      "headsign": "Kirchheim (Teck)",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:00",
+      "last": "23:50",
+      "headwayMin": 15,
+      "stops": [
+        {
+          "id": "de-str-hbf",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "at-rj-vs",
+      "short": "RJ 560",
+      "mode": "rail",
+      "agency": "ÖBB",
+      "country": "AT",
+      "headsign": "Salzburg Hbf",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:40",
+      "last": "21:40",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "at-vie-hbf",
+          "offsetMin": 0
+        },
+        {
+          "id": "at-lnz-hbf",
+          "offsetMin": 75
+        },
+        {
+          "id": "at-szg-hbf",
+          "offsetMin": 150
+        }
+      ]
+    },
+    {
+      "id": "at-rj-gi",
+      "short": "RJ 161",
+      "mode": "rail",
+      "agency": "ÖBB",
+      "country": "AT",
+      "headsign": "Innsbruck Hbf",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:10",
+      "last": "20:10",
+      "headwayMin": 120,
+      "stops": [
+        {
+          "id": "at-grz-hbf",
+          "offsetMin": 0
+        },
+        {
+          "id": "at-vie-hbf",
+          "offsetMin": 150
+        },
+        {
+          "id": "at-szg-hbf",
+          "offsetMin": 390
+        },
+        {
+          "id": "at-inn-hbf",
+          "offsetMin": 480
+        }
+      ]
+    },
+    {
+      "id": "ch-ic1-zg",
+      "short": "IC 1",
+      "mode": "rail",
+      "agency": "SBB",
+      "country": "CH",
+      "headsign": "Genève-Aéroport",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:00",
+      "last": "23:00",
+      "headwayMin": 30,
+      "stops": [
+        {
+          "id": "ch-wti",
+          "offsetMin": 0
+        },
+        {
+          "id": "ch-zrh-hb",
+          "offsetMin": 20
+        },
+        {
+          "id": "ch-ber",
+          "offsetMin": 77
+        },
+        {
+          "id": "ch-lau",
+          "offsetMin": 130
+        },
+        {
+          "id": "ch-gva",
+          "offsetMin": 177
+        }
+      ]
+    },
+    {
+      "id": "ch-ic8-zl",
+      "short": "IC 8",
+      "mode": "rail",
+      "agency": "SBB",
+      "country": "CH",
+      "headsign": "Luzern",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:30",
+      "last": "23:00",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "ch-ber",
+          "offsetMin": 0
+        },
+        {
+          "id": "ch-luz",
+          "offsetMin": 60
+        }
+      ]
+    },
+    {
+      "id": "ch-ic3-zb",
+      "short": "IC 3",
+      "mode": "rail",
+      "agency": "SBB",
+      "country": "CH",
+      "headsign": "Basel SBB",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:45",
+      "last": "22:45",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "ch-zrh-hb",
+          "offsetMin": 0
+        },
+        {
+          "id": "ch-bsl-sbb",
+          "offsetMin": 55
+        }
+      ]
+    },
+    {
+      "id": "fr-tgv-pl",
+      "short": "TGV inOui",
+      "mode": "rail",
+      "agency": "SNCF",
+      "country": "FR",
+      "headsign": "Lyon Part-Dieu",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:00",
+      "last": "20:00",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "fr-par-lyon",
+          "offsetMin": 0
+        },
+        {
+          "id": "fr-lyo-pd",
+          "offsetMin": 118
+        },
+        {
+          "id": "fr-mrs-stc",
+          "offsetMin": 200
+        }
+      ]
+    },
+    {
+      "id": "fr-tgv-pb",
+      "short": "TGV inOui",
+      "mode": "rail",
+      "agency": "SNCF",
+      "country": "FR",
+      "headsign": "Bordeaux Saint-Jean",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:30",
+      "last": "19:30",
+      "headwayMin": 90,
+      "stops": [
+        {
+          "id": "fr-par-mont",
+          "offsetMin": 0
+        },
+        {
+          "id": "fr-bod-sj",
+          "offsetMin": 125
+        }
+      ]
+    },
+    {
+      "id": "gb-lner-ke",
+      "short": "LNER",
+      "mode": "rail",
+      "agency": "LNER",
+      "country": "GB",
+      "headsign": "Edinburgh Waverley",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:00",
+      "last": "20:00",
+      "headwayMin": 30,
+      "stops": [
+        {
+          "id": "gb-lon-kgx",
+          "offsetMin": 0
+        },
+        {
+          "id": "gb-lds",
+          "offsetMin": 135
+        },
+        {
+          "id": "gb-edi-wav",
+          "offsetMin": 270
+        }
+      ]
+    },
+    {
+      "id": "gb-avanti",
+      "short": "Avanti West Coast",
+      "mode": "rail",
+      "agency": "Avanti West Coast",
+      "country": "GB",
+      "headsign": "Glasgow Central",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:00",
+      "last": "19:00",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "gb-lon-eus",
+          "offsetMin": 0
+        },
+        {
+          "id": "gb-bhm-new",
+          "offsetMin": 85
+        },
+        {
+          "id": "gb-man-pic",
+          "offsetMin": 125
+        },
+        {
+          "id": "gb-gla-cen",
+          "offsetMin": 270
+        }
+      ]
+    },
+    {
+      "id": "gb-gwr",
+      "short": "GWR",
+      "mode": "rail",
+      "agency": "Great Western Railway",
+      "country": "GB",
+      "headsign": "Bristol Temple Meads",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:30",
+      "last": "22:30",
+      "headwayMin": 30,
+      "stops": [
+        {
+          "id": "gb-lon-pad",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "no-vy-bo",
+      "short": "R20",
+      "mode": "rail",
+      "agency": "Vy",
+      "country": "NO",
+      "headsign": "Bergen stasjon",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:30",
+      "last": "22:30",
+      "headwayMin": 120,
+      "stops": [
+        {
+          "id": "no-osl-s",
+          "offsetMin": 0
+        },
+        {
+          "id": "no-bgo",
+          "offsetMin": 400
+        }
+      ]
+    },
+    {
+      "id": "no-fly-gardermoen",
+      "short": "FLY1",
+      "mode": "rail",
+      "agency": "Flytoget",
+      "country": "NO",
+      "headsign": "Oslo lufthavn",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "04:40",
+      "last": "00:10",
+      "headwayMin": 10,
+      "stops": [
+        {
+          "id": "no-osl-s",
+          "offsetMin": 0
+        },
+        {
+          "id": "no-osl-gardermoen",
+          "offsetMin": 19
+        }
+      ]
+    },
+    {
+      "id": "se-sj-gs",
+      "short": "SJ Snabbtåg",
+      "mode": "rail",
+      "agency": "SJ",
+      "country": "SE",
+      "headsign": "Göteborg Central",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:00",
+      "last": "20:00",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "se-sto-c",
+          "offsetMin": 0
+        },
+        {
+          "id": "se-got-c",
+          "offsetMin": 185
+        }
+      ]
+    },
+    {
+      "id": "se-oresund",
+      "short": "Öresundståg",
+      "mode": "rail",
+      "agency": "Skånetrafiken",
+      "country": "SE",
+      "headsign": "Malmö Centralstation",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:30",
+      "last": "23:30",
+      "headwayMin": 30,
+      "stops": [
+        {
+          "id": "se-lnd-c",
+          "offsetMin": 0
+        },
+        {
+          "id": "se-mmx-c",
+          "offsetMin": 12
+        }
+      ]
+    },
+    {
+      "id": "se-t13",
+      "short": "Röda linjen 13",
+      "mode": "metro",
+      "agency": "SL",
+      "country": "SE",
+      "headsign": "Norsborg",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:00",
+      "last": "00:50",
+      "headwayMin": 10,
+      "stops": [
+        {
+          "id": "se-sto-tcentralen",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "fi-ic-tre",
+      "short": "IC",
+      "mode": "rail",
+      "agency": "VR",
+      "country": "FI",
+      "headsign": "Tampere",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:00",
+      "last": "22:00",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "fi-hel-rata",
+          "offsetMin": 0
+        },
+        {
+          "id": "fi-tre",
+          "offsetMin": 95
+        }
+      ]
+    },
+    {
+      "id": "fi-m1",
+      "short": "M1",
+      "mode": "metro",
+      "agency": "HSL",
+      "country": "FI",
+      "headsign": "Vuosaari",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:30",
+      "last": "23:40",
+      "headwayMin": 5,
+      "stops": [
+        {
+          "id": "fi-hel-rautatientori",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "fi-p-airport",
+      "short": "P",
+      "mode": "rail",
+      "agency": "HSL",
+      "country": "FI",
+      "headsign": "Helsinki Airport",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "04:30",
+      "last": "00:30",
+      "headwayMin": 10,
+      "stops": [
+        {
+          "id": "fi-hel-rata",
+          "offsetMin": 0
+        },
+        {
+          "id": "fi-hel-airport",
+          "offsetMin": 30
+        }
+      ]
+    },
+    {
+      "id": "nl-ic-ar",
+      "short": "IC",
+      "mode": "rail",
+      "agency": "NS",
+      "country": "NL",
+      "headsign": "Rotterdam Centraal",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:30",
+      "last": "00:30",
+      "headwayMin": 15,
+      "stops": [
+        {
+          "id": "nl-ams-cs",
+          "offsetMin": 0
+        },
+        {
+          "id": "nl-shl",
+          "offsetMin": 15
+        },
+        {
+          "id": "nl-gvc",
+          "offsetMin": 35
+        },
+        {
+          "id": "nl-rtd-cs",
+          "offsetMin": 50
+        }
+      ]
+    },
+    {
+      "id": "nl-ic-au",
+      "short": "IC",
+      "mode": "rail",
+      "agency": "NS",
+      "country": "NL",
+      "headsign": "Utrecht Centraal",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:30",
+      "last": "00:30",
+      "headwayMin": 10,
+      "stops": [
+        {
+          "id": "nl-ams-cs",
+          "offsetMin": 0
+        },
+        {
+          "id": "nl-ut-cs",
+          "offsetMin": 27
+        }
+      ]
+    },
+    {
+      "id": "us-acela",
+      "short": "Acela",
+      "mode": "rail",
+      "agency": "Amtrak",
+      "country": "US",
+      "headsign": "Washington Union Station",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "first": "06:00",
+      "last": "18:00",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "us-bos-south",
+          "offsetMin": 0
+        },
+        {
+          "id": "us-nyc-penn",
+          "offsetMin": 215
+        },
+        {
+          "id": "us-phl-30th",
+          "offsetMin": 280
+        },
+        {
+          "id": "us-was-union",
+          "offsetMin": 400
+        }
+      ]
+    },
+    {
+      "id": "us-lirr",
+      "short": "LIRR Port Washington",
+      "mode": "rail",
+      "agency": "MTA LIRR",
+      "country": "US",
+      "headsign": "Port Washington",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:00",
+      "last": "23:00",
+      "headwayMin": 30,
+      "stops": [
+        {
+          "id": "us-nyc-penn",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "us-mbta-red",
+      "short": "Red Line",
+      "mode": "metro",
+      "agency": "MBTA",
+      "country": "US",
+      "headsign": "Alewife",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:30",
+      "last": "00:30",
+      "headwayMin": 8,
+      "stops": [
+        {
+          "id": "us-bos-south",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "jp-nozomi",
+      "short": "Nozomi",
+      "mode": "rail",
+      "agency": "JR Central",
+      "country": "JP",
+      "headsign": "Shin-Osaka",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:00",
+      "last": "21:00",
+      "headwayMin": 10,
+      "stops": [
+        {
+          "id": "jp-tyo",
+          "offsetMin": 0
+        },
+        {
+          "id": "jp-yokohama",
+          "offsetMin": 17
+        },
+        {
+          "id": "jp-nagoya",
+          "offsetMin": 100
+        },
+        {
+          "id": "jp-kyoto",
+          "offsetMin": 134
+        },
+        {
+          "id": "jp-shin-osaka",
+          "offsetMin": 150
+        }
+      ]
+    },
+    {
+      "id": "jp-yamanote",
+      "short": "Yamanote Line",
+      "mode": "rail",
+      "agency": "JR East",
+      "country": "JP",
+      "headsign": "Shinjuku / Shibuya",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "04:50",
+      "last": "01:10",
+      "headwayMin": 4,
+      "stops": [
+        {
+          "id": "jp-tyo",
+          "offsetMin": 0
+        },
+        {
+          "id": "jp-ueno",
+          "offsetMin": 8
+        },
+        {
+          "id": "jp-shinjuku",
+          "offsetMin": 24
+        },
+        {
+          "id": "jp-shibuya",
+          "offsetMin": 31
+        }
+      ]
+    },
+    {
+      "id": "jp-sanyo",
+      "short": "Mizuho",
+      "mode": "rail",
+      "agency": "JR West",
+      "country": "JP",
+      "headsign": "Kagoshima-Chuo",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:30",
+      "last": "20:30",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "jp-shin-osaka",
+          "offsetMin": 0
+        },
+        {
+          "id": "jp-hakata",
+          "offsetMin": 150
+        }
+      ]
+    },
+    {
+      "id": "au-t1",
+      "short": "T1 North Shore",
+      "mode": "rail",
+      "agency": "Sydney Trains",
+      "country": "AU",
+      "headsign": "Hornsby",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:00",
+      "last": "00:00",
+      "headwayMin": 10,
+      "stops": [
+        {
+          "id": "au-syd-central",
+          "offsetMin": 0
+        },
+        {
+          "id": "au-syd-circular",
+          "offsetMin": 8
+        }
+      ]
+    },
+    {
+      "id": "au-mel-city",
+      "short": "Sandringham",
+      "mode": "rail",
+      "agency": "Metro Trains Melbourne",
+      "country": "AU",
+      "headsign": "Sandringham",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:00",
+      "last": "23:50",
+      "headwayMin": 12,
+      "stops": [
+        {
+          "id": "au-mel-sx",
+          "offsetMin": 0
+        },
+        {
+          "id": "au-mel-flinders",
+          "offsetMin": 5
+        }
+      ]
+    }
+  ],
+  "feeds": [
+    {
+      "id": "mdb-catalog",
+      "name": "Mobility Database (feed catalog)",
+      "country": "ZZ",
+      "provider": "MobilityData",
+      "license": "CC0-1.0",
+      "format": "CATALOG",
+      "realtime": false,
+      "url": "https://mobilitydatabase.org/",
+      "urlKind": "landing",
+      "authRequired": false
+    },
+    {
+      "id": "mdb-api",
+      "name": "Mobility Database API (GTFS & GTFS-RT feeds)",
+      "country": "ZZ",
+      "provider": "MobilityData",
+      "license": "CC0-1.0",
+      "format": "API",
+      "realtime": true,
+      "url": "https://api.mobilitydatabase.org/v1/gtfs_feeds",
+      "urlKind": "api",
+      "authRequired": true
+    },
+    {
+      "id": "transitland",
+      "name": "Transitland feed registry",
+      "country": "ZZ",
+      "provider": "Interline / Transitland",
+      "license": "Various",
+      "format": "CATALOG",
+      "realtime": true,
+      "url": "https://www.transit.land/feeds",
+      "urlKind": "landing",
+      "authRequired": false
+    },
+    {
+      "id": "de-gtfs-de-free",
+      "name": "gtfs.de Germany (free, full country)",
+      "country": "DE",
+      "provider": "gtfs.de",
+      "license": "CC-BY-4.0",
+      "format": "GTFS",
+      "realtime": false,
+      "url": "https://download.gtfs.de/germany/free/latest.zip",
+      "urlKind": "download",
+      "authRequired": false
+    },
+    {
+      "id": "de-gtfs-de-rt",
+      "name": "gtfs.de Germany GTFS-RT (free)",
+      "country": "DE",
+      "provider": "gtfs.de",
+      "license": "CC-BY-4.0",
+      "format": "GTFS-RT",
+      "realtime": true,
+      "url": "https://realtime.gtfs.de/realtime-free.pb",
+      "urlKind": "download",
+      "authRequired": false
+    },
+    {
+      "id": "de-delfi",
+      "name": "DELFI Germany nationwide timetable (Sollfahrplandaten)",
+      "country": "DE",
+      "provider": "DELFI e.V. / opendata-oepnv.de",
+      "license": "CC-BY-4.0",
+      "format": "GTFS",
+      "realtime": false,
+      "url": "https://www.opendata-oepnv.de/",
+      "urlKind": "landing",
+      "authRequired": true
+    },
+    {
+      "id": "de-nap",
+      "name": "Nationaler Zugangspunkt Mobilithek",
+      "country": "DE",
+      "provider": "BMDV Mobilithek",
+      "license": "Various",
+      "format": "CATALOG",
+      "realtime": true,
+      "url": "https://mobilithek.info/",
+      "urlKind": "landing",
+      "authRequired": true
+    },
+    {
+      "id": "at-oebb",
+      "name": "ÖBB Fahrplandaten",
+      "country": "AT",
+      "provider": "ÖBB-Holding",
+      "license": "CC-BY-4.0",
+      "format": "GTFS",
+      "realtime": false,
+      "url": "https://data.oebb.at/",
+      "urlKind": "landing",
+      "authRequired": false
+    },
+    {
+      "id": "at-data-gv",
+      "name": "Austria open data portal (public transport)",
+      "country": "AT",
+      "provider": "data.gv.at",
+      "license": "CC-BY-4.0",
+      "format": "CATALOG",
+      "realtime": false,
+      "url": "https://www.data.gv.at/",
+      "urlKind": "landing",
+      "authRequired": false
+    },
+    {
+      "id": "ch-opentransportdata-gtfs",
+      "name": "Swiss timetable GTFS (Fahrplan 2025)",
+      "country": "CH",
+      "provider": "OpenTransportData.swiss",
+      "license": "Open use (attribution)",
+      "format": "GTFS",
+      "realtime": false,
+      "url": "https://opentransportdata.swiss/en/dataset/timetable-2025-gtfs2020",
+      "urlKind": "landing",
+      "authRequired": false
+    },
+    {
+      "id": "ch-opentransportdata-rt",
+      "name": "Swiss GTFS-RT service alerts & trip updates",
+      "country": "CH",
+      "provider": "OpenTransportData.swiss",
+      "license": "Open use (attribution)",
+      "format": "GTFS-RT",
+      "realtime": true,
+      "url": "https://api.opentransportdata.swiss/la/gtfs-rt",
+      "urlKind": "api",
+      "authRequired": true
+    },
+    {
+      "id": "ch-stationboard",
+      "name": "transport.opendata.ch stationboard (live departures)",
+      "country": "CH",
+      "provider": "transport.opendata.ch",
+      "license": "Open use (attribution)",
+      "format": "API",
+      "realtime": true,
+      "url": "https://transport.opendata.ch/v1/stationboard",
+      "urlKind": "api",
+      "authRequired": false
+    },
+    {
+      "id": "fr-sncf-ter",
+      "name": "SNCF TER GTFS",
+      "country": "FR",
+      "provider": "SNCF",
+      "license": "ODbL-1.0",
+      "format": "GTFS",
+      "realtime": false,
+      "url": "https://eu.ftp.opendatasoft.com/sncf/plandata/export-ter-gtfs-last.zip",
+      "urlKind": "download",
+      "authRequired": false
+    },
+    {
+      "id": "fr-pan",
+      "name": "transport.data.gouv.fr (Point d'Accès National)",
+      "country": "FR",
+      "provider": "DINUM / transport.data.gouv.fr",
+      "license": "ODbL / Licence Ouverte",
+      "format": "CATALOG",
+      "realtime": true,
+      "url": "https://transport.data.gouv.fr/",
+      "urlKind": "landing",
+      "authRequired": false
+    },
+    {
+      "id": "fr-idfm-prim",
+      "name": "Île-de-France Mobilités PRIM",
+      "country": "FR",
+      "provider": "Île-de-France Mobilités",
+      "license": "ODbL-1.0",
+      "format": "GTFS-RT",
+      "realtime": true,
+      "url": "https://prim.iledefrance-mobilites.fr/",
+      "urlKind": "landing",
+      "authRequired": true
+    },
+    {
+      "id": "gb-bods",
+      "name": "Bus Open Data Service (England)",
+      "country": "GB",
+      "provider": "Department for Transport",
+      "license": "OGL-UK-3.0",
+      "format": "GTFS-RT",
+      "realtime": true,
+      "url": "https://data.bus-data.dft.gov.uk/",
+      "urlKind": "landing",
+      "authRequired": true
+    },
+    {
+      "id": "gb-tfl",
+      "name": "TfL Unified API",
+      "country": "GB",
+      "provider": "Transport for London",
+      "license": "OGL-UK-3.0",
+      "format": "API",
+      "realtime": true,
+      "url": "https://api.tfl.gov.uk/",
+      "urlKind": "api",
+      "authRequired": false
+    },
+    {
+      "id": "gb-naptan",
+      "name": "NaPTAN stop reference data",
+      "country": "GB",
+      "provider": "Department for Transport",
+      "license": "OGL-UK-3.0",
+      "format": "CATALOG",
+      "realtime": false,
+      "url": "https://naptan.api.dft.gov.uk/",
+      "urlKind": "landing",
+      "authRequired": false
+    },
+    {
+      "id": "no-entur-gtfs",
+      "name": "Entur Norway aggregated GTFS",
+      "country": "NO",
+      "provider": "Entur",
+      "license": "NLOD",
+      "format": "GTFS",
+      "realtime": false,
+      "url": "https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_norway-aggregated-gtfs.zip",
+      "urlKind": "download",
+      "authRequired": false
+    },
+    {
+      "id": "no-entur-rt",
+      "name": "Entur GTFS-RT trip updates",
+      "country": "NO",
+      "provider": "Entur",
+      "license": "NLOD",
+      "format": "GTFS-RT",
+      "realtime": true,
+      "url": "https://api.entur.io/realtime/v1/gtfs-rt/trip-updates",
+      "urlKind": "api",
+      "authRequired": false
+    },
+    {
+      "id": "no-entur-graphql",
+      "name": "Entur Journey Planner v3 (GraphQL)",
+      "country": "NO",
+      "provider": "Entur",
+      "license": "NLOD",
+      "format": "API",
+      "realtime": true,
+      "url": "https://api.entur.io/journey-planner/v3/graphql",
+      "urlKind": "api",
+      "authRequired": false
+    },
+    {
+      "id": "se-trafiklab-gtfs",
+      "name": "GTFS Sweden 3 (Samtrafiken / Trafiklab)",
+      "country": "SE",
+      "provider": "Trafiklab",
+      "license": "CC0-1.0",
+      "format": "GTFS",
+      "realtime": false,
+      "url": "https://www.trafiklab.se/api/gtfs-sweden/",
+      "urlKind": "landing",
+      "authRequired": true
+    },
+    {
+      "id": "se-trafiklab-rt",
+      "name": "GTFS Sweden 3 Realtime",
+      "country": "SE",
+      "provider": "Trafiklab",
+      "license": "CC0-1.0",
+      "format": "GTFS-RT",
+      "realtime": true,
+      "url": "https://www.trafiklab.se/api/gtfs-sweden/gtfs-sverige-2/",
+      "urlKind": "landing",
+      "authRequired": true
+    },
+    {
+      "id": "fi-hsl-gtfs",
+      "name": "HSL Helsinki Region GTFS",
+      "country": "FI",
+      "provider": "HSL",
+      "license": "CC-BY-4.0",
+      "format": "GTFS",
+      "realtime": false,
+      "url": "https://infopalvelut.storage.hsldev.com/gtfs/hsl.zip",
+      "urlKind": "download",
+      "authRequired": false
+    },
+    {
+      "id": "fi-hsl-rt",
+      "name": "HSL GTFS-RT trip updates",
+      "country": "FI",
+      "provider": "HSL",
+      "license": "CC-BY-4.0",
+      "format": "GTFS-RT",
+      "realtime": true,
+      "url": "https://realtime.hsl.fi/realtime/trip-updates/v2/hsl",
+      "urlKind": "api",
+      "authRequired": false
+    },
+    {
+      "id": "fi-digitransit",
+      "name": "Digitransit Finland routing API",
+      "country": "FI",
+      "provider": "Digitransit / Fintraffic",
+      "license": "CC-BY-4.0",
+      "format": "API",
+      "realtime": true,
+      "url": "https://digitransit.fi/en/developers/",
+      "urlKind": "landing",
+      "authRequired": true
+    },
+    {
+      "id": "nl-ovapi-gtfs",
+      "name": "OVapi Netherlands GTFS",
+      "country": "NL",
+      "provider": "OVapi / NDOV",
+      "license": "CC0-1.0",
+      "format": "GTFS",
+      "realtime": false,
+      "url": "https://gtfs.ovapi.nl/nl/gtfs-nl.zip",
+      "urlKind": "download",
+      "authRequired": false
+    },
+    {
+      "id": "nl-ovapi-rt",
+      "name": "OVapi Netherlands GTFS-RT trip updates",
+      "country": "NL",
+      "provider": "OVapi / NDOV",
+      "license": "CC0-1.0",
+      "format": "GTFS-RT",
+      "realtime": true,
+      "url": "https://gtfs.ovapi.nl/nl/tripUpdates.pb",
+      "urlKind": "download",
+      "authRequired": false
+    },
+    {
+      "id": "us-mta-subway",
+      "name": "MTA NYC Subway GTFS",
+      "country": "US",
+      "provider": "MTA",
+      "license": "MTA Data Terms",
+      "format": "GTFS",
+      "realtime": false,
+      "url": "https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip",
+      "urlKind": "download",
+      "authRequired": false
+    },
+    {
+      "id": "us-mta-rt",
+      "name": "MTA NYC Subway GTFS-RT",
+      "country": "US",
+      "provider": "MTA",
+      "license": "MTA Data Terms",
+      "format": "GTFS-RT",
+      "realtime": true,
+      "url": "https://api.mta.info/",
+      "urlKind": "landing",
+      "authRequired": false
+    },
+    {
+      "id": "us-mbta",
+      "name": "MBTA GTFS",
+      "country": "US",
+      "provider": "MBTA",
+      "license": "MBTA Developer License",
+      "format": "GTFS",
+      "realtime": false,
+      "url": "https://cdn.mbta.com/MBTA_GTFS.zip",
+      "urlKind": "download",
+      "authRequired": false
+    },
+    {
+      "id": "us-mbta-rt",
+      "name": "MBTA GTFS-RT trip updates",
+      "country": "US",
+      "provider": "MBTA",
+      "license": "MBTA Developer License",
+      "format": "GTFS-RT",
+      "realtime": true,
+      "url": "https://cdn.mbta.com/realtime/TripUpdates.pb",
+      "urlKind": "download",
+      "authRequired": false
+    },
+    {
+      "id": "us-cta",
+      "name": "Chicago Transit Authority GTFS",
+      "country": "US",
+      "provider": "CTA",
+      "license": "CTA Developer License",
+      "format": "GTFS",
+      "realtime": false,
+      "url": "https://www.transitchicago.com/downloads/sch_data/google_transit.zip",
+      "urlKind": "download",
+      "authRequired": false
+    },
+    {
+      "id": "us-bart",
+      "name": "BART GTFS",
+      "country": "US",
+      "provider": "BART",
+      "license": "BART License Agreement",
+      "format": "GTFS",
+      "realtime": false,
+      "url": "https://www.bart.gov/dev/schedules/google_transit.zip",
+      "urlKind": "download",
+      "authRequired": false
+    },
+    {
+      "id": "us-kcm",
+      "name": "King County Metro GTFS",
+      "country": "US",
+      "provider": "King County Metro",
+      "license": "King County Terms",
+      "format": "GTFS",
+      "realtime": false,
+      "url": "https://metro.kingcounty.gov/GTFS/google_transit.zip",
+      "urlKind": "download",
+      "authRequired": false
+    },
+    {
+      "id": "us-wmata",
+      "name": "WMATA Developer API",
+      "country": "US",
+      "provider": "WMATA",
+      "license": "WMATA Terms",
+      "format": "API",
+      "realtime": true,
+      "url": "https://developer.wmata.com/",
+      "urlKind": "landing",
+      "authRequired": true
+    },
+    {
+      "id": "jp-gtfs-data",
+      "name": "GTFS Data Repository Japan (GTFS-JP)",
+      "country": "JP",
+      "provider": "gtfs-data.jp",
+      "license": "CC-BY-4.0 (per feed)",
+      "format": "CATALOG",
+      "realtime": true,
+      "url": "https://www.gtfs-data.jp/",
+      "urlKind": "landing",
+      "authRequired": false
+    },
+    {
+      "id": "jp-odpt",
+      "name": "Open Data Challenge for Public Transportation (ODPT)",
+      "country": "JP",
+      "provider": "ODPT",
+      "license": "Per dataset",
+      "format": "API",
+      "realtime": true,
+      "url": "https://www.odpt.org/",
+      "urlKind": "landing",
+      "authRequired": true
+    },
+    {
+      "id": "au-tfnsw",
+      "name": "Transport for NSW Open Data",
+      "country": "AU",
+      "provider": "Transport for NSW",
+      "license": "CC-BY-4.0",
+      "format": "GTFS-RT",
+      "realtime": true,
+      "url": "https://opendata.transport.nsw.gov.au/",
+      "urlKind": "landing",
+      "authRequired": true
+    },
+    {
+      "id": "au-ptv",
+      "name": "Public Transport Victoria GTFS",
+      "country": "AU",
+      "provider": "Transport Victoria",
+      "license": "CC-BY-4.0",
+      "format": "GTFS",
+      "realtime": false,
+      "url": "https://opendata.transport.vic.gov.au/",
+      "urlKind": "landing",
+      "authRequired": false
+    },
+    {
+      "id": "au-translink-seq",
+      "name": "TransLink South East Queensland GTFS & GTFS-RT",
+      "country": "AU",
+      "provider": "TransLink Queensland",
+      "license": "CC-BY-4.0",
+      "format": "GTFS-RT",
+      "realtime": true,
+      "url": "https://www.translink.com.au/about-translink/open-data",
+      "urlKind": "landing",
+      "authRequired": false
+    }
+  ]
+}

@@ -1,0 +1,379 @@
+/**
+ * Zero-dependency HTTP REST server for @shadojus/open-transit-radar.
+ * Provides OpenAPI 3.1.0, SHA-256 ETag 304, CORS, and IPv6 /64 rate limiting.
+ */
+import crypto from "node:crypto";
+import http from "node:http";
+import net from "node:net";
+import {
+  loadSeed,
+  listSources,
+  stopsNear,
+  searchStops,
+  departures,
+  listFeeds,
+} from "./index.mjs";
+
+/**
+ * Expands an IPv6 string to 8 4-hex-digit groups and collapses it to its /64 subnet key.
+ * Strips IPv4-mapped IPv6 prefixes (`::ffff:1.2.3.4` -> `1.2.3.4`).
+ * @param {string} rawIp
+ * @returns {string}
+ */
+export function normalizeClientKey(rawIp) {
+  if (!rawIp) return "unknown";
+  let ip = String(rawIp).trim().replace(/^\[|\]$/g, "");
+  const zoneIdx = ip.indexOf("%");
+  if (zoneIdx !== -1) ip = ip.slice(0, zoneIdx);
+
+  if (ip.toLowerCase().startsWith("::ffff:")) {
+    const v4 = ip.slice(7);
+    if (net.isIPv4(v4)) return v4;
+  }
+  if (net.isIPv4(ip)) return ip;
+  if (!net.isIPv6(ip)) return ip;
+
+  // Handle embedded IPv4 in IPv6 if present
+  const lastColon = ip.lastIndexOf(":");
+  if (ip.includes(".")) {
+    const v4Part = ip.slice(lastColon + 1);
+    if (net.isIPv4(v4Part)) {
+      const octets = v4Part.split(".").map((n) => Number.parseInt(n, 10));
+      const h1 = ((octets[0] << 8) | octets[1]).toString(16);
+      const h2 = ((octets[2] << 8) | octets[3]).toString(16);
+      ip = `${ip.slice(0, lastColon)}:${h1}:${h2}`;
+    }
+  }
+
+  const sides = ip.split("::");
+  let groups;
+  if (sides.length === 2) {
+    const left = sides[0] ? sides[0].split(":") : [];
+    const right = sides[1] ? sides[1].split(":") : [];
+    const fill = Math.max(0, 8 - (left.length + right.length));
+    groups = [...left, ...Array(fill).fill("0"), ...right];
+  } else {
+    groups = ip.split(":");
+  }
+  const padded = groups.slice(0, 8).map((g) => g.padStart(4, "0").toLowerCase());
+  return `${padded.slice(0, 4).join(":")}::/64`;
+}
+
+export class RateLimiter {
+  /**
+   * @param {{ max?: number, windowMs?: number, maxBuckets?: number }} [options]
+   */
+  constructor({ max = 120, windowMs = 60_000, maxBuckets = 10_000 } = {}) {
+    this.max = max;
+    this.windowMs = windowMs;
+    this.maxBuckets = maxBuckets;
+    this.buckets = new Map();
+  }
+
+  /**
+   * @param {string} rawIp
+   * @param {number} [now]
+   */
+  check(rawIp, now = Date.now()) {
+    const key = normalizeClientKey(rawIp);
+    let bucket = this.buckets.get(key);
+    if (!bucket || now >= bucket.resetAt) {
+      if (this.buckets.size >= this.maxBuckets) {
+        for (const [k, b] of this.buckets) {
+          if (now >= b.resetAt) this.buckets.delete(k);
+        }
+        if (this.buckets.size >= this.maxBuckets) {
+          const oldestKey = this.buckets.keys().next().value;
+          if (oldestKey !== undefined) this.buckets.delete(oldestKey);
+        }
+      }
+      bucket = { count: 0, resetAt: now + this.windowMs };
+      this.buckets.set(key, bucket);
+    }
+
+    bucket.count += 1;
+    const allowed = bucket.count <= this.max;
+    const remaining = Math.max(0, this.max - bucket.count);
+    const retryAfterSec = Math.max(1, Math.ceil((bucket.resetAt - now) / 1000));
+    return { key, allowed, limit: this.max, remaining, resetAt: bucket.resetAt, retryAfterSec };
+  }
+}
+
+export function buildOpenApiSpec(baseUrl = "http://127.0.0.1:8787") {
+  return {
+    openapi: "3.1.0",
+    info: {
+      title: "@shadojus/open-transit-radar API",
+      version: "1.0.0",
+      license: { name: "MIT", identifier: "MIT" },
+      description:
+        "Zero-dependency Worldwide Public Transit API: global rail/metro hubs, curated GTFS/GTFS-RT feed catalog, and offline/live departures.",
+    },
+    servers: [{ url: baseUrl }],
+    paths: {
+      "/health": {
+        get: {
+          summary: "Service health and dataset summary",
+          responses: { "200": { description: "Healthy service metadata" } },
+        },
+      },
+      "/openapi.json": {
+        get: {
+          summary: "OpenAPI 3.1.0 specification",
+          responses: { "200": { description: "OpenAPI JSON document" } },
+        },
+      },
+      "/v1/stops": {
+        get: {
+          summary: "Search transit stops by name, city, ID, UIC, or Entur ID",
+          parameters: [
+            { name: "q", in: "query", schema: { type: "string" } },
+            { name: "country", in: "query", schema: { type: "string" } },
+            { name: "mode", in: "query", schema: { type: "string" } },
+            { name: "limit", in: "query", schema: { type: "integer", default: 25 } },
+          ],
+          responses: { "200": { description: "Matching transit stops" } },
+        },
+      },
+      "/v1/stops/near": {
+        get: {
+          summary: "Find transit stops near a WGS84 coordinate",
+          parameters: [
+            { name: "lat", in: "query", required: true, schema: { type: "number" } },
+            { name: "lng", in: "query", required: true, schema: { type: "number" } },
+            { name: "radiusKm", in: "query", schema: { type: "number", default: 10 } },
+            { name: "mode", in: "query", schema: { type: "string" } },
+            { name: "country", in: "query", schema: { type: "string" } },
+            { name: "limit", in: "query", schema: { type: "integer", default: 25 } },
+          ],
+          responses: {
+            "200": { description: "Nearby stops sorted by distanceKm" },
+            "400": { description: "Invalid coordinates or parameters" },
+          },
+        },
+      },
+      "/v1/stops/{id}/departures": {
+        get: {
+          summary: "Upcoming departures for a stop (offline schedule or live Entur/OpenTransportData)",
+          parameters: [
+            { name: "id", in: "path", required: true, schema: { type: "string" } },
+            { name: "at", in: "query", schema: { type: "string", format: "date-time" } },
+            { name: "limit", in: "query", schema: { type: "integer", default: 15 } },
+            { name: "live", in: "query", schema: { type: "boolean", default: false } },
+          ],
+          responses: {
+            "200": { description: "Departure board envelope" },
+            "404": { description: "Unknown stop ID" },
+          },
+        },
+      },
+      "/v1/feeds": {
+        get: {
+          summary: "Curated official open GTFS & GTFS-RT feed catalog",
+          parameters: [
+            { name: "country", in: "query", schema: { type: "string" } },
+            { name: "realtimeOnly", in: "query", schema: { type: "boolean", default: false } },
+            { name: "format", in: "query", schema: { type: "string" } },
+          ],
+          responses: { "200": { description: "Filtered transit feed directory" } },
+        },
+      },
+      "/v1/sources": {
+        get: {
+          summary: "Upstream open transit data sources and licensing metadata",
+          responses: { "200": { description: "Sources and attribution metadata" } },
+        },
+      },
+    },
+  };
+}
+
+function parseBool(v) {
+  if (!v) return false;
+  const s = String(v).toLowerCase().trim();
+  return s === "1" || s === "true" || s === "yes";
+}
+
+function sendJson(req, res, statusCode, payload, { cacheControl = "public, max-age=30", etag = true } = {}) {
+  const body = JSON.stringify(payload);
+  const headers = {
+    "Content-Type": "application/json; charset=utf-8",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, If-None-Match",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": cacheControl,
+  };
+
+  if (etag && statusCode === 200) {
+    const hash = crypto.createHash("sha256").update(body).digest("hex").slice(0, 32);
+    const tag = `"${hash}"`;
+    headers.ETag = tag;
+    const inm = req.headers["if-none-match"];
+    if (inm && (inm === tag || inm === `W/${tag}` || inm.split(",").map((s) => s.trim()).includes(tag))) {
+      res.writeHead(304, headers);
+      res.end();
+      return;
+    }
+  }
+
+  headers["Content-Length"] = Buffer.byteLength(body);
+  res.writeHead(statusCode, headers);
+  if (req.method === "HEAD") {
+    res.end();
+  } else {
+    res.end(body);
+  }
+}
+
+/**
+ * Creates the HTTP server instance (not yet listening).
+ * @param {{ rateLimitMax?: number, rateLimitWindowMs?: number, fetchImpl?: typeof fetch, trustProxy?: boolean }} [options]
+ */
+export function createTransitServer({
+  rateLimitMax = 120,
+  rateLimitWindowMs = 60_000,
+  fetchImpl,
+  trustProxy = false,
+} = {}) {
+  const limiter = new RateLimiter({ max: rateLimitMax, windowMs: rateLimitWindowMs });
+
+  const server = http.createServer(async (req, res) => {
+    try {
+      if (req.method === "OPTIONS") {
+        res.writeHead(204, {
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type, If-None-Match",
+          "Access-Control-Max-Age": "86400",
+        });
+        res.end();
+        return;
+      }
+
+      if (req.method !== "GET" && req.method !== "HEAD") {
+        sendJson(req, res, 405, { error: "Method Not Allowed" }, { etag: false });
+        return;
+      }
+
+      const forwarded = trustProxy ? String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() : "";
+      const clientIp = forwarded || req.socket?.remoteAddress || "unknown";
+      const rl = limiter.check(clientIp);
+      res.setHeader("X-RateLimit-Limit", String(rl.limit));
+      res.setHeader("X-RateLimit-Remaining", String(rl.remaining));
+      res.setHeader("X-RateLimit-Reset", String(Math.ceil(rl.resetAt / 1000)));
+      if (!rl.allowed) {
+        res.setHeader("Retry-After", String(rl.retryAfterSec));
+        sendJson(
+          req,
+          res,
+          429,
+          { error: "Too Many Requests", retryAfterSec: rl.retryAfterSec, bucket: rl.key },
+          { etag: false, cacheControl: "no-store" }
+        );
+        return;
+      }
+
+      const host = req.headers.host || "127.0.0.1:8787";
+      const url = new URL(req.url || "/", `http://${host}`);
+      const pathname = url.pathname.replace(/\/+$/, "") || "/";
+
+      if (pathname === "/health") {
+        const seed = loadSeed();
+        sendJson(
+          req,
+          res,
+          200,
+          {
+            status: "ok",
+            service: "@shadojus/open-transit-radar",
+            version: "1.0.0",
+            stops: seed.stops.length,
+            lines: seed.lines.length,
+            feeds: seed.feeds.length,
+          },
+          { cacheControl: "no-cache" }
+        );
+        return;
+      }
+
+      if (pathname === "/openapi.json") {
+        sendJson(req, res, 200, buildOpenApiSpec(`http://${host}`), { cacheControl: "public, max-age=300" });
+        return;
+      }
+
+      if (pathname === "/v1/sources") {
+        sendJson(req, res, 200, listSources(), { cacheControl: "public, max-age=300" });
+        return;
+      }
+
+      if (pathname === "/v1/feeds") {
+        const country = url.searchParams.get("country") || undefined;
+        const realtimeOnly = parseBool(url.searchParams.get("realtimeOnly") || url.searchParams.get("realtime"));
+        const format = url.searchParams.get("format") || undefined;
+        const feeds = listFeeds({ country, realtimeOnly, format });
+        sendJson(req, res, 200, { count: feeds.length, feeds });
+        return;
+      }
+
+      if (pathname === "/v1/stops") {
+        const q = url.searchParams.get("q") || "";
+        const country = url.searchParams.get("country") || undefined;
+        const mode = url.searchParams.get("mode") || undefined;
+        const limit = url.searchParams.get("limit") ? Number(url.searchParams.get("limit")) : 25;
+        const stops = searchStops(q, { country, mode, limit });
+        sendJson(req, res, 200, { count: stops.length, stops });
+        return;
+      }
+
+      if (pathname === "/v1/stops/near") {
+        const latStr = url.searchParams.get("lat");
+        const lngStr = url.searchParams.get("lng");
+        if (latStr === null || lngStr === null || latStr === "" || lngStr === "") {
+          sendJson(req, res, 400, { error: "Query parameters 'lat' and 'lng' are required" }, { etag: false });
+          return;
+        }
+        const lat = Number(latStr);
+        const lng = Number(lngStr);
+        const radiusKm = url.searchParams.get("radiusKm") ? Number(url.searchParams.get("radiusKm")) : 10;
+        const mode = url.searchParams.get("mode") || undefined;
+        const country = url.searchParams.get("country") || undefined;
+        const limit = url.searchParams.get("limit") ? Number(url.searchParams.get("limit")) : 25;
+        try {
+          const stops = stopsNear(lat, lng, { radiusKm, mode, country, limit });
+          sendJson(req, res, 200, { lat, lng, radiusKm, count: stops.length, stops });
+        } catch (err) {
+          sendJson(req, res, 400, { error: err.message }, { etag: false });
+        }
+        return;
+      }
+
+      const depMatch = pathname.match(/^\/v1\/stops\/([^/]+)\/departures$/);
+      if (depMatch) {
+        const stopId = decodeURIComponent(depMatch[1]);
+        const at = url.searchParams.get("at") || undefined;
+        const limit = url.searchParams.get("limit") ? Number(url.searchParams.get("limit")) : 15;
+        const live = parseBool(url.searchParams.get("live"));
+        try {
+          const result = await departures(stopId, { at, limit, live, fetchImpl });
+          if (!result.stop) {
+            sendJson(req, res, 404, { error: `Unknown stop: ${stopId}` }, { etag: false });
+            return;
+          }
+          sendJson(req, res, 200, result, { cacheControl: live ? "no-cache" : "public, max-age=30" });
+        } catch (err) {
+          sendJson(req, res, 400, { error: err.message }, { etag: false });
+        }
+        return;
+      }
+
+      sendJson(req, res, 404, { error: "Not Found", path: pathname }, { etag: false });
+    } catch (err) {
+      sendJson(req, res, 500, { error: err instanceof Error ? err.message : "Internal Server Error" }, { etag: false });
+    }
+  });
+
+  server.rateLimiter = limiter;
+  return server;
+}

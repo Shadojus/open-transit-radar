@@ -1,0 +1,245 @@
+/**
+ * Live departure adapters for Entur (Norway GraphQL Journey Planner v3)
+ * and OpenTransportData / transport.opendata.ch (Switzerland stationboard).
+ * Enforces strict HTTPS host allowlist.
+ */
+
+export const ALLOWED_LIVE_HOSTS = Object.freeze([
+  "api.entur.io",
+  "transport.opendata.ch",
+  "api.opentransportdata.swiss",
+]);
+
+const ALLOWED_SET = new Set(ALLOWED_LIVE_HOSTS);
+
+/**
+ * Checks whether a URL is permitted by the live HTTPS allowlist.
+ * Rejects non-HTTPS, credentials in URL, raw IPs, and non-allowlisted hostnames.
+ * @param {string|URL} rawUrl
+ * @returns {boolean}
+ */
+export function isAllowedLiveUrl(rawUrl) {
+  try {
+    const u = rawUrl instanceof URL ? rawUrl : new URL(String(rawUrl));
+    if (u.protocol !== "https:") return false;
+    if (u.username || u.password) return false;
+    if (u.port && u.port !== "443") return false;
+    const host = u.hostname.toLowerCase();
+    return ALLOWED_SET.has(host);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Validates a live URL against ALLOWED_LIVE_HOSTS and throws if disallowed.
+ * @param {string|URL} rawUrl
+ * @returns {URL}
+ */
+export function assertAllowedLiveUrl(rawUrl) {
+  if (!isAllowedLiveUrl(rawUrl)) {
+    const err = new Error(`Live transit URL rejected by HTTPS allowlist: ${String(rawUrl)}`);
+    err.code = "DISALLOWED_LIVE_URL";
+    throw err;
+  }
+  return rawUrl instanceof URL ? rawUrl : new URL(String(rawUrl));
+}
+
+function normalizeMode(rawMode) {
+  const m = String(rawMode || "").toLowerCase();
+  if (m.includes("rail") || m === "ic" || m === "ir" || m === "ec" || m === "ice" || m === "re" || m === "s" || m === "tgv") return "rail";
+  if (m.includes("metro") || m.includes("subway")) return "metro";
+  if (m.includes("tram") || m.includes("light")) return "tram";
+  if (m.includes("water") || m.includes("ferry") || m.includes("bat")) return "ferry";
+  if (m.includes("bus") || m.includes("coach") || m === "b" || m === "nfb") return "bus";
+  return "rail";
+}
+
+function toUtcIso(rawIso) {
+  if (!rawIso) return null;
+  const d = new Date(rawIso);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
+
+function toLocalHm(rawIso) {
+  if (typeof rawIso === "string") {
+    const m = rawIso.match(/T(\d{2}:\d{2})/);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+async function fetchJsonWithTimeout(url, init, fetchImpl, timeoutMs) {
+  const validated = assertAllowedLiveUrl(url);
+  if (typeof fetchImpl !== "function") {
+    throw new Error("No fetch implementation available for live departures");
+  }
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = controller && timeoutMs > 0 ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    const res = await fetchImpl(validated.toString(), {
+      ...init,
+      signal: controller ? controller.signal : undefined,
+    });
+    if (!res || !res.ok) {
+      throw new Error(`Live upstream returned HTTP ${res ? res.status : "unknown"}`);
+    }
+    return await res.json();
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+const ENTUR_QUERY = `
+query StopDepartures($id: String!, $limit: Int!) {
+  stopPlace(id: $id) {
+    id
+    name
+    estimatedCalls(numberOfDepartures: $limit) {
+      realtime
+      aimedDepartureTime
+      expectedDepartureTime
+      destinationDisplay { frontText }
+      quay { publicCode }
+      serviceJourney {
+        line {
+          id
+          publicCode
+          transportMode
+        }
+      }
+    }
+  }
+}`.trim();
+
+/**
+ * Fetches live departures from Entur Journey Planner v3 GraphQL API (Norway).
+ * @param {string} enturStopPlaceId - e.g. `NSR:StopPlace:59872`
+ * @param {{ stopId?: string, limit?: number, fetchImpl?: typeof fetch, clientName?: string, timeoutMs?: number }} [options]
+ */
+export async function fetchEnturDepartures(
+  enturStopPlaceId,
+  {
+    stopId = enturStopPlaceId,
+    limit = 15,
+    fetchImpl = globalThis.fetch,
+    clientName = "shadojus-open-transit-radar",
+    timeoutMs = 5000,
+  } = {}
+) {
+  const url = "https://api.entur.io/journey-planner/v3/graphql";
+  const payload = await fetchJsonWithTimeout(
+    url,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        "ET-Client-Name": clientName,
+      },
+      body: JSON.stringify({
+        query: ENTUR_QUERY,
+        variables: { id: enturStopPlaceId, limit: Math.max(1, Math.min(50, limit)) },
+      }),
+    },
+    fetchImpl,
+    timeoutMs
+  );
+
+  const calls = payload?.data?.stopPlace?.estimatedCalls;
+  if (!Array.isArray(calls)) {
+    throw new Error("Entur response missing estimatedCalls");
+  }
+
+  return calls.slice(0, limit).map((call) => {
+    const aimedRaw = call.aimedDepartureTime || call.expectedDepartureTime;
+    const expectedRaw = call.expectedDepartureTime || call.aimedDepartureTime;
+    const scheduled = toUtcIso(aimedRaw);
+    const expected = toUtcIso(expectedRaw);
+    const delaySec =
+      scheduled && expected
+        ? Math.round((new Date(expected).getTime() - new Date(scheduled).getTime()) / 1000)
+        : 0;
+    const lineObj = call.serviceJourney?.line || {};
+    return {
+      stopId,
+      lineId: lineObj.id || lineObj.publicCode || "entur",
+      line: lineObj.publicCode || lineObj.id || "—",
+      mode: normalizeMode(lineObj.transportMode),
+      headsign: call.destinationDisplay?.frontText || "",
+      scheduled: scheduled || expected || new Date().toISOString(),
+      expected: expected || scheduled || new Date().toISOString(),
+      scheduledLocal: toLocalHm(expectedRaw || aimedRaw) || "00:00",
+      delaySec,
+      platform: call.quay?.publicCode || null,
+      source: "entur-graphql",
+      realtime: Boolean(call.realtime),
+    };
+  });
+}
+
+/**
+ * Fetches live departures from Swiss transport.opendata.ch stationboard API.
+ * @param {string} uicOrStation - e.g. `8503000` (Zürich HB)
+ * @param {{ stopId?: string, limit?: number, fetchImpl?: typeof fetch, timeoutMs?: number }} [options]
+ */
+export async function fetchSwissStationboard(
+  uicOrStation,
+  {
+    stopId = uicOrStation,
+    limit = 15,
+    fetchImpl = globalThis.fetch,
+    timeoutMs = 5000,
+  } = {}
+) {
+  const params = new URLSearchParams({
+    id: String(uicOrStation),
+    limit: String(Math.max(1, Math.min(50, limit))),
+  });
+  const url = `https://transport.opendata.ch/v1/stationboard?${params.toString()}`;
+  const payload = await fetchJsonWithTimeout(
+    url,
+    {
+      method: "GET",
+      headers: { Accept: "application/json" },
+    },
+    fetchImpl,
+    timeoutMs
+  );
+
+  const board = payload?.stationboard;
+  if (!Array.isArray(board)) {
+    throw new Error("OpenTransportData/stationboard response missing stationboard array");
+  }
+
+  return board.slice(0, limit).map((item) => {
+    const depRaw = item.stop?.departure;
+    const progRaw = item.stop?.prognosis?.departure || depRaw;
+    const scheduled = toUtcIso(depRaw);
+    const expected = toUtcIso(progRaw);
+    const delayMin = typeof item.stop?.delay === "number" ? item.stop.delay : null;
+    const delaySec =
+      delayMin !== null
+        ? delayMin * 60
+        : scheduled && expected
+          ? Math.round((new Date(expected).getTime() - new Date(scheduled).getTime()) / 1000)
+          : 0;
+    const cat = String(item.category || "").trim();
+    const num = String(item.number || "").trim();
+    const line = [cat, num].filter(Boolean).join(" ") || item.name || "—";
+    return {
+      stopId,
+      lineId: item.name || line,
+      line,
+      mode: normalizeMode(cat),
+      headsign: item.to || "",
+      scheduled: scheduled || expected || new Date().toISOString(),
+      expected: expected || scheduled || new Date().toISOString(),
+      scheduledLocal: toLocalHm(progRaw || depRaw) || "00:00",
+      delaySec,
+      platform: item.stop?.prognosis?.platform || item.stop?.platform || null,
+      source: "opentransportdata-ch",
+      realtime: Boolean(item.stop?.prognosis?.departure || delayMin !== null),
+    };
+  });
+}

@@ -1,0 +1,55 @@
+{
+  "name": "@shadojus/open-transit-radar",
+  "version": "1.0.0",
+  "description": "Zero-dependency Worldwide Public Transit engine: global rail/metro hubs, GTFS CSV/TSV -> node:sqlite compiler, official feed directory, Entur/OpenTransportData live departure adapters, REST OpenAPI 3.1, CLI, and MCP stdio server.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    },
+    "./gtfs": "./src/gtfs.mjs",
+    "./live": "./src/live.mjs",
+    "./server": "./src/server.mjs",
+    "./mcp": "./src/mcp.mjs"
+  },
+  "bin": {
+    "open-transit-radar": "./src/cli.mjs",
+    "shadojus-transit-radar": "./src/cli.mjs"
+  },
+  "files": [
+    "src/",
+    "data/seed.json",
+    "data/SOURCES.json",
+    "tools/catalog.mjs",
+    "tools/build-data.mjs",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "build:data": "node tools/build-data.mjs --sync",
+    "start": "node src/cli.mjs serve",
+    "mcp": "node src/cli.mjs --mcp"
+  },
+  "keywords": [
+    "transit",
+    "gtfs",
+    "gtfs-rt",
+    "public-transport",
+    "departures",
+    "entur",
+    "opentransportdata",
+    "sqlite",
+    "mcp",
+    "openapi",
+    "zero-dependency"
+  ],
+  "dependencies": {}
+}

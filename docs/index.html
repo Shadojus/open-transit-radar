@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open Transit Radar – Departure Board &amp; Global Hub Radar</title>
+<meta name="description" content="Split-flap departure board and world map of open transit hubs. No CDN, no tracking.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="explorer.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <h1><span class="amber">OPEN</span> TRANSIT <span class="cyan">RADAR</span></h1>
+  <p class="sub" id="meta">loading…</p>
+  <nav role="tablist" aria-label="Sections">
+    <button role="tab" id="t-radar" aria-controls="p-radar" aria-selected="true">Radar</button>
+    <button role="tab" id="t-feeds" aria-controls="p-feeds" aria-selected="false" tabindex="-1">Feed Directory</button>
+    <button role="tab" id="t-dev" aria-controls="p-dev" aria-selected="false" tabindex="-1">Snippets</button>
+  </nav>
+</header>
+<main id="main">
+<section id="p-radar" role="tabpanel" aria-labelledby="t-radar">
+  <div class="controls">
+    <label>Search <input id="q" type="search" placeholder="stop, city, ISO2…" autocomplete="off"></label>
+    <label>Country <select id="fc"><option value="">all</option></select></label>
+    <fieldset class="modes" id="fm"><legend>Modes</legend></fieldset>
+    <span class="count" id="count" aria-live="polite"></span>
+  </div>
+  <div class="grid">
+    <div class="mapwrap">
+      <svg id="map" viewBox="0 0 720 360" role="img" aria-label="World map of transit stops. Use the stop list or search for keyboard access." preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="hint">Click a dot to select. Scroll wheel / buttons to zoom.
+        <button id="zi" type="button" aria-label="Zoom in">+</button><button id="zo" type="button" aria-label="Zoom out">−</button><button id="zr" type="button" aria-label="Reset zoom">reset</button></div>
+    </div>
+    <aside class="panel" aria-label="Stop list">
+      <h2>Stops</h2>
+      <ul id="list" class="list"></ul>
+    </aside>
+  </div>
+  <div class="grid2">
+    <section class="panel" aria-labelledby="h-insp">
+      <h2 id="h-insp">Stop inspector</h2>
+      <div id="insp" aria-live="polite"><p class="dim">Select a stop on the map or list.</p></div>
+    </section>
+    <section class="panel board-panel" aria-labelledby="h-board">
+      <h2 id="h-board">Departures <span id="src" class="badge">—</span></h2>
+      <div id="tz" class="dim"></div>
+      <div id="board" class="board" role="table" aria-label="Departure board"></div>
+    </section>
+  </div>
+</section>
+<section id="p-feeds" role="tabpanel" aria-labelledby="t-feeds" hidden>
+  <div class="controls">
+    <label>Filter <input id="fq" type="search" placeholder="name, provider…"></label>
+    <label>Country <select id="ffc"><option value="">all</option></select></label>
+    <label>Format <select id="fff"><option value="">all</option></select></label>
+    <label>License <select id="ffl"><option value="">all</option></select></label>
+    <label class="chk"><input type="checkbox" id="frt"> realtime only</label>
+    <span class="count" id="fcount" aria-live="polite"></span>
+  </div>
+  <div class="tablewrap"><table id="ft"><thead><tr>
+    <th>Name</th><th>Country</th><th>Provider</th><th>Format</th><th>RT</th><th>License</th><th>Auth</th><th>Link</th>
+  </tr></thead><tbody></tbody></table></div>
+</section>
+<section id="p-dev" role="tabpanel" aria-labelledby="t-dev" hidden>
+  <div id="snips"></div>
+</section>
+</main>
+<footer><span id="lic"></span> · Static page, no cookies. Live data requests only to transport.opendata.ch and api.entur.io; otherwise schedule is simulated from seed data.</footer>
+<script src="explorer.js"></script>
+</body>
+</html>
