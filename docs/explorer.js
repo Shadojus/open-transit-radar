@@ -279,7 +279,7 @@
   async function fetchLiveDepartures(stop, fetchImpl = typeof fetch === 'function' ? fetch : null) {
     if (!fetchImpl || (!stop.uic && !stop.entur)) return null;
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 10000) : null;
     try {
       if (stop.uic) {
         const url = `https://transport.opendata.ch/v1/stationboard?id=${encodeURIComponent(stop.uic)}&limit=12`;

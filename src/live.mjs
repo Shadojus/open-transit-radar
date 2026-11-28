@@ -1,13 +1,12 @@
 /**
- * Live departure adapters for Entur (Norway GraphQL Journey Planner v3)
- * and OpenTransportData / transport.opendata.ch (Switzerland stationboard).
+ * Live departure adapters for Entur (Norway GraphQL Journey Planner v3, api.entur.io)
+ * and Swiss public transport stationboard (transport.opendata.ch).
  * Enforces strict HTTPS host allowlist.
  */
 
 export const ALLOWED_LIVE_HOSTS = Object.freeze([
   "api.entur.io",
   "transport.opendata.ch",
-  "api.opentransportdata.swiss",
 ]);
 
 const ALLOWED_SET = new Set(ALLOWED_LIVE_HOSTS);
@@ -124,7 +123,7 @@ export async function fetchEnturDepartures(
     limit = 15,
     fetchImpl = globalThis.fetch,
     clientName = "shadojus-open-transit-radar",
-    timeoutMs = 5000,
+    timeoutMs = 15000,
   } = {}
 ) {
   const url = "https://api.entur.io/journey-planner/v3/graphql";
@@ -189,7 +188,7 @@ export async function fetchSwissStationboard(
     stopId = uicOrStation,
     limit = 15,
     fetchImpl = globalThis.fetch,
-    timeoutMs = 5000,
+    timeoutMs = 15000,
   } = {}
 ) {
   const params = new URLSearchParams({

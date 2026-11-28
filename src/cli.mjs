@@ -2,8 +2,8 @@
 /**
  * CLI entrypoint for @shadojus/open-transit-radar.
  */
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import fs from "node:fs";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   stopsNear,
   searchStops,
@@ -18,7 +18,7 @@ import { startMcpStdio } from "./mcp.mjs";
 const USAGE = `open-transit-radar v1.0.0 — Worldwide Public Transit CLI
 
 Usage:
-  open-transit-radar near <lat> <lng> [--radius-km N] [--mode M] [--country CC] [--limit N] [--json]
+  open-transit-radar near <lat> <lng> | <lat>,<lng> [--radius-km N] [--mode M] [--country CC] [--limit N] [--json]
   open-transit-radar search <query> [--country CC] [--mode M] [--limit N] [--json]
   open-transit-radar departures <stopId> [--at ISO] [--limit N] [--live] [--sqlite PATH] [--json]
   open-transit-radar feeds [--country CC] [--realtime] [--format FMT] [--json]
@@ -28,6 +28,30 @@ Usage:
   open-transit-radar --mcp
 `;
 
+const BOOLEAN_FLAGS = new Set(["json", "live", "realtime", "realtime-only", "mcp", "help", "version"]);
+
+function toBoolFlag(v) {
+  if (typeof v === "boolean") return v;
+  if (v === undefined || v === null) return false;
+  const s = String(v).trim().toLowerCase();
+  if (s === "false" || s === "0" || s === "no" || s === "") return false;
+  return true;
+}
+
+function parseLatLngArgs(a, b) {
+  if (typeof a === "string" && a.includes(",") && b === undefined) {
+    const parts = a.split(",").map((s) => s.trim());
+    if (parts.length !== 2 || parts[0] === "" || parts[1] === "") {
+      throw new RangeError("Usage: open-transit-radar near <lat> <lng> or <lat>,<lng>");
+    }
+    return [Number(parts[0]), Number(parts[1])];
+  }
+  if (a === undefined || b === undefined || String(a).trim() === "" || String(b).trim() === "") {
+    throw new RangeError("Usage: open-transit-radar near <lat> <lng> or <lat>,<lng>");
+  }
+  return [Number(a), Number(b)];
+}
+
 function parseArgs(argv) {
   const positional = [];
   const flags = Object.create(null);
@@ -36,15 +60,21 @@ function parseArgs(argv) {
     if (arg.startsWith("--")) {
       const eq = arg.indexOf("=");
       if (eq !== -1) {
-        flags[arg.slice(2, eq)] = arg.slice(eq + 1);
+        const key = arg.slice(2, eq);
+        const val = arg.slice(eq + 1);
+        flags[key] = BOOLEAN_FLAGS.has(key) ? toBoolFlag(val) : val;
       } else {
         const key = arg.slice(2);
-        const next = argv[i + 1];
-        if (next !== undefined && !next.startsWith("--") && !["json", "live", "realtime", "mcp", "help", "version"].includes(key)) {
-          flags[key] = next;
-          i++;
-        } else {
+        if (BOOLEAN_FLAGS.has(key)) {
           flags[key] = true;
+        } else {
+          const next = argv[i + 1];
+          if (next !== undefined && !next.startsWith("--")) {
+            flags[key] = next;
+            i++;
+          } else {
+            flags[key] = true;
+          }
         }
       }
     } else if (arg === "-h") {
@@ -87,8 +117,7 @@ export async function runCli(argv = process.argv.slice(2)) {
 
   switch (cmd) {
     case "near": {
-      const lat = Number(positional[1]);
-      const lng = Number(positional[2]);
+      const [lat, lng] = parseLatLngArgs(positional[1], positional[2]);
       const stops = stopsNear(lat, lng, {
         radiusKm: flags["radius-km"] !== undefined ? Number(flags["radius-km"]) : 10,
         mode: typeof flags.mode === "string" ? flags.mode : undefined,
@@ -190,7 +219,17 @@ export async function runCli(argv = process.argv.slice(2)) {
   }
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isMain = (() => {
+  if (!process.argv[1]) return false;
+  try {
+    return (
+      pathToFileURL(fs.realpathSync(process.argv[1])).href ===
+      pathToFileURL(fs.realpathSync(fileURLToPath(import.meta.url))).href
+    );
+  } catch {
+    return false;
+  }
+})();
 if (isMain) {
   runCli().catch((err) => {
     process.stderr.write(`Error: ${err instanceof Error ? err.message : String(err)}\n`);

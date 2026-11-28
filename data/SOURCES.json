@@ -5,8 +5,7 @@
   "updatedAt": "2026-11-28T00:00:00Z",
   "allowlistedLiveHosts": [
     "api.entur.io",
-    "transport.opendata.ch",
-    "api.opentransportdata.swiss"
+    "transport.opendata.ch"
   ],
   "sources": [
     {

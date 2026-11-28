@@ -82,6 +82,9 @@ export interface DeparturesResult {
   at: string;
   source: string;
   realtime: boolean;
+  isLive: boolean;
+  fallback: boolean;
+  fallbackReason: string | null;
   count: number;
   departures: DepartureRow[];
   liveFallback?: boolean;

@@ -108,6 +108,12 @@ export function getStop(stopId) {
  * @param {{ radiusKm?: number, mode?: string, country?: string, limit?: number }} [options]
  */
 export function stopsNear(lat, lng, { radiusKm = 10, mode, country, limit = 25 } = {}) {
+  if (lat === null || lat === undefined || typeof lat === "boolean" || String(lat).trim() === "") {
+    throw new RangeError("lat must be a finite number between -90 and 90");
+  }
+  if (lng === null || lng === undefined || typeof lng === "boolean" || String(lng).trim() === "") {
+    throw new RangeError("lng must be a finite number between -180 and 180");
+  }
   const latNum = Number(lat);
   const lngNum = Number(lng);
   const radNum = Number(radiusKm);
@@ -342,7 +348,7 @@ export function scheduledDepartures(stopId, { at = new Date(), limit = 15 } = {}
 }
 
 /**
- * Returns upcoming departures for a stop (from live Entur/OpenTransportData if `live: true`,
+ * Returns upcoming departures for a stop (from live api.entur.io / transport.opendata.ch if `live: true`,
  * an imported GTFS SQLite database if `sqlitePath` is provided, or offline seed schedules).
  *
  * @param {string} stopId
@@ -350,7 +356,7 @@ export function scheduledDepartures(stopId, { at = new Date(), limit = 15 } = {}
  */
 export async function departures(
   stopId,
-  { at = new Date(), limit = 15, live = false, fetchImpl, sqlitePath, timeoutMs = 5000 } = {}
+  { at = new Date(), limit = 15, live = false, fetchImpl, sqlitePath, timeoutMs = 15000 } = {}
 ) {
   const refDate = at instanceof Date ? at : new Date(at);
   if (Number.isNaN(refDate.getTime())) {
@@ -367,6 +373,9 @@ export async function departures(
       at: atIso,
       source: "gtfs-sqlite",
       realtime: false,
+      isLive: false,
+      fallback: false,
+      fallbackReason: null,
       count: res.departures.length,
       departures: res.departures,
     };
@@ -380,66 +389,87 @@ export async function departures(
       at: atIso,
       source: "none",
       realtime: false,
+      isLive: false,
+      fallback: false,
+      fallbackReason: null,
       count: 0,
       departures: [],
     };
   }
 
   let liveError = null;
+  let noLiveAdapter = false;
   if (live) {
-    try {
-      if (stop.entur) {
-        const liveRows = await fetchEnturDepartures(stop.entur, {
-          stopId: stop.id,
-          limit: maxItems,
-          fetchImpl: fetchImpl ?? globalThis.fetch,
-          timeoutMs,
-        });
-        return {
-          stopId: stop.id,
-          stop,
-          at: atIso,
-          source: "entur-graphql",
-          realtime: liveRows.some((r) => r.realtime),
-          count: liveRows.length,
-          departures: liveRows,
-        };
+    if (!stop.entur && !stop.uic) {
+      noLiveAdapter = true;
+    } else {
+      try {
+        if (stop.entur) {
+          const liveRows = await fetchEnturDepartures(stop.entur, {
+            stopId: stop.id,
+            limit: maxItems,
+            fetchImpl: fetchImpl ?? globalThis.fetch,
+            timeoutMs,
+          });
+          return {
+            stopId: stop.id,
+            stop,
+            at: atIso,
+            source: "entur-graphql",
+            realtime: liveRows.some((r) => r.realtime),
+            isLive: true,
+            fallback: false,
+            fallbackReason: null,
+            count: liveRows.length,
+            departures: liveRows,
+          };
+        }
+        if (stop.uic) {
+          const liveRows = await fetchSwissStationboard(stop.uic, {
+            stopId: stop.id,
+            limit: maxItems,
+            fetchImpl: fetchImpl ?? globalThis.fetch,
+            timeoutMs,
+          });
+          return {
+            stopId: stop.id,
+            stop,
+            at: atIso,
+            source: "opentransportdata-ch",
+            realtime: liveRows.some((r) => r.realtime),
+            isLive: true,
+            fallback: false,
+            fallbackReason: null,
+            count: liveRows.length,
+            departures: liveRows,
+          };
+        }
+      } catch (err) {
+        liveError = err instanceof Error ? err.message : String(err);
       }
-      if (stop.uic) {
-        const liveRows = await fetchSwissStationboard(stop.uic, {
-          stopId: stop.id,
-          limit: maxItems,
-          fetchImpl: fetchImpl ?? globalThis.fetch,
-          timeoutMs,
-        });
-        return {
-          stopId: stop.id,
-          stop,
-          at: atIso,
-          source: "opentransportdata-ch",
-          realtime: liveRows.some((r) => r.realtime),
-          count: liveRows.length,
-          departures: liveRows,
-        };
-      }
-    } catch (err) {
-      liveError = err instanceof Error ? err.message : String(err);
     }
   }
 
   const sched = scheduledDepartures(stop.id, { at: refDate, limit: maxItems });
+  const isFallback = Boolean(live && (liveError || noLiveAdapter));
+  const fallbackReason = !isFallback
+    ? null
+    : liveError || `No live adapter for ${stop.country || "stop"} (${stop.id}); returning offline schedule`;
   const envelope = {
     stopId: stop.id,
     stop,
     at: atIso,
     source: "schedule",
     realtime: false,
+    isLive: false,
+    fallback: isFallback,
+    fallbackReason,
     count: sched.length,
     departures: sched,
   };
-  if (live && liveError) {
+  if (isFallback) {
     envelope.liveFallback = true;
-    envelope.liveError = liveError;
+    if (liveError) envelope.liveError = liveError;
   }
   return envelope;
 }

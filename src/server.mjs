@@ -3,8 +3,10 @@
  * Provides OpenAPI 3.1.0, SHA-256 ETag 304, CORS, and IPv6 /64 rate limiting.
  */
 import crypto from "node:crypto";
+import fs from "node:fs";
 import http from "node:http";
 import net from "node:net";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   loadSeed,
   listSources,
@@ -154,7 +156,7 @@ export function buildOpenApiSpec(baseUrl = "http://127.0.0.1:8787") {
       },
       "/v1/stops/{id}/departures": {
         get: {
-          summary: "Upcoming departures for a stop (offline schedule or live Entur/OpenTransportData)",
+          summary: "Upcoming departures for a stop (offline schedule or live api.entur.io / transport.opendata.ch)",
           parameters: [
             { name: "id", in: "path", required: true, schema: { type: "string" } },
             { name: "at", in: "query", schema: { type: "string", format: "date-time" } },
@@ -352,7 +354,8 @@ export function createTransitServer({
       const depMatch = pathname.match(/^\/v1\/stops\/([^/]+)\/departures$/);
       if (depMatch) {
         const stopId = decodeURIComponent(depMatch[1]);
-        const at = url.searchParams.get("at") || undefined;
+        const atParam = url.searchParams.get("at");
+        const at = atParam || new Date(Math.floor(Date.now() / 60_000) * 60_000).toISOString();
         const limit = url.searchParams.get("limit") ? Number(url.searchParams.get("limit")) : 15;
         const live = parseBool(url.searchParams.get("live"));
         try {
@@ -376,4 +379,26 @@ export function createTransitServer({
 
   server.rateLimiter = limiter;
   return server;
+}
+
+const isMain = (() => {
+  if (!process.argv[1]) return false;
+  try {
+    return (
+      pathToFileURL(fs.realpathSync(process.argv[1])).href ===
+      pathToFileURL(fs.realpathSync(fileURLToPath(import.meta.url))).href
+    );
+  } catch {
+    return false;
+  }
+})();
+
+if (isMain) {
+  const port = Number(process.env.PORT || 8787);
+  const host = process.env.HOST || "127.0.0.1";
+  const server = createTransitServer({ trustProxy: process.env.TRUST_PROXY === "1" });
+  server.listen(port, host, () => {
+    const addr = server.address();
+    process.stderr.write(`open-transit-radar listening on http://${host}:${addr.port}\n`);
+  });
 }

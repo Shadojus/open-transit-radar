@@ -104,11 +104,11 @@ test("offline deterministic scheduledDepartures & timezone handling", async () =
   assert.equal(unknown.count, 0);
 });
 
-test("HTTPS allowlist & live adapters (Entur GraphQL + OpenTransportData CH + fallback)", async () => {
-  assert.ok(ALLOWED_LIVE_HOSTS.includes("api.entur.io"));
-  assert.ok(ALLOWED_LIVE_HOSTS.includes("transport.opendata.ch"));
+test("HTTPS allowlist & live adapters (Entur GraphQL + transport.opendata.ch + fallback)", async () => {
+  assert.deepEqual([...ALLOWED_LIVE_HOSTS], ["api.entur.io", "transport.opendata.ch"]);
   assert.equal(isAllowedLiveUrl("https://api.entur.io/journey-planner/v3/graphql"), true);
   assert.equal(isAllowedLiveUrl("https://transport.opendata.ch/v1/stationboard?id=8503000"), true);
+  assert.equal(isAllowedLiveUrl("https://api.opentransportdata.swiss/"), false);
   assert.equal(isAllowedLiveUrl("http://api.entur.io/journey-planner/v3/graphql"), false);
   assert.equal(isAllowedLiveUrl("https://user:pass@api.entur.io/journey-planner/v3/graphql"), false);
   assert.equal(isAllowedLiveUrl("https://evil.example.com/v1/stationboard"), false);
@@ -151,6 +151,9 @@ test("HTTPS allowlist & live adapters (Entur GraphQL + OpenTransportData CH + fa
   const osloLive = await departures("no-osl-s", { live: true, fetchImpl: mockEnturFetch, limit: 5 });
   assert.equal(osloLive.source, "entur-graphql");
   assert.equal(osloLive.realtime, true);
+  assert.equal(osloLive.isLive, true);
+  assert.equal(osloLive.fallback, false);
+  assert.equal(osloLive.fallbackReason, null);
   assert.equal(osloLive.departures[0].line, "FLY1");
   assert.equal(osloLive.departures[0].delaySec, 120);
   assert.equal(osloLive.departures[0].platform, "13");
@@ -186,11 +189,14 @@ test("HTTPS allowlist & live adapters (Entur GraphQL + OpenTransportData CH + fa
   const zrhLive = await departures("ch-zrh-hb", { live: true, fetchImpl: mockSwissFetch, limit: 5 });
   assert.equal(zrhLive.source, "opentransportdata-ch");
   assert.equal(zrhLive.realtime, true);
+  assert.equal(zrhLive.isLive, true);
+  assert.equal(zrhLive.fallback, false);
+  assert.equal(zrhLive.fallbackReason, null);
   assert.equal(zrhLive.departures[0].line, "IC 1");
   assert.equal(zrhLive.departures[0].platform, "31");
   assert.equal(zrhLive.departures[0].delaySec, 120);
 
-  // Live error gracefully falls back to schedule
+  // Live error gracefully falls back to schedule with explicit honesty fields
   const failingFetch = async () => {
     throw new Error("simulated network outage");
   };
@@ -201,9 +207,30 @@ test("HTTPS allowlist & live adapters (Entur GraphQL + OpenTransportData CH + fa
     limit: 3,
   });
   assert.equal(fallback.source, "schedule");
+  assert.equal(fallback.isLive, false);
+  assert.equal(fallback.fallback, true);
+  assert.match(fallback.fallbackReason, /simulated network outage/);
   assert.equal(fallback.liveFallback, true);
   assert.match(fallback.liveError, /simulated network outage/);
   assert.equal(fallback.departures.length, 3);
+
+  // Live requested on offline-only country stop (e.g. DE) reports explicit fallback
+  const deLive = await departures("de-ber-hbf", {
+    at: "2026-11-28T08:00:00Z",
+    live: true,
+    limit: 3,
+  });
+  assert.equal(deLive.source, "schedule");
+  assert.equal(deLive.isLive, false);
+  assert.equal(deLive.fallback, true);
+  assert.ok(typeof deLive.fallbackReason === "string" && deLive.fallbackReason.length > 0);
+  assert.equal(deLive.departures.length, 3);
+
+  // Offline schedule request has isLive: false, fallback: false
+  const offline = await departures("de-ber-hbf", { at: "2026-11-28T08:00:00Z", live: false, limit: 2 });
+  assert.equal(offline.isLive, false);
+  assert.equal(offline.fallback, false);
+  assert.equal(offline.fallbackReason, null);
 });
 
 test("GTFS CSV/TSV parser & node:sqlite compiler + query", async () => {
@@ -325,6 +352,16 @@ test("IPv6 /64 RateLimiter normalization & REST HTTP server (OpenAPI 3.1, ETag 3
     assert.equal(depRes.stopId, "de-ber-hbf");
     assert.equal(depRes.count, 4);
 
+    // Default `at` is bucketed to minutes so ETag 304 works on consecutive calls without `?at=`
+    const depAuto1 = await fetch(`${base}/v1/stops/de-ber-hbf/departures?limit=4`);
+    assert.equal(depAuto1.status, 200);
+    const depEtag = depAuto1.headers.get("etag");
+    assert.ok(depEtag && depEtag.startsWith('"'));
+    const depAuto2 = await fetch(`${base}/v1/stops/de-ber-hbf/departures?limit=4`, {
+      headers: { "If-None-Match": depEtag },
+    });
+    assert.equal(depAuto2.status, 304);
+
     const dep404 = await fetch(`${base}/v1/stops/unknown-stop/departures`);
     assert.equal(dep404.status, 404);
 
@@ -402,18 +439,66 @@ test("MCP protocol 2024-11-05 (in-process & stdio subprocess) + CLI smoke", asyn
   assert.equal(mcpLines[0].result.protocolVersion, "2024-11-05");
   assert.equal(JSON.parse(mcpLines[1].result.content[0].text).stops[0].id, "no-osl-s");
 
-  // CLI smoke test
-  const cliOut = await new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [path.join(ROOT, "src", "cli.mjs"), "near", "52.52", "13.405", "--json"], {
+  // CLI smoke tests: space-separated, comma-separated, and boolean flags in any position
+  const runCliJson = (args) =>
+    new Promise((resolve, reject) => {
+      const child = spawn(process.execPath, [path.join(ROOT, "src", "cli.mjs"), ...args], {
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      let out = "";
+      let err = "";
+      child.stdout.on("data", (d) => (out += d.toString("utf8")));
+      child.stderr.on("data", (d) => (err += d.toString("utf8")));
+      child.on("close", (code) => (code === 0 ? resolve(JSON.parse(out)) : reject(new Error(err || `exit ${code}`))));
+    });
+
+  const cliOut = await runCliJson(["near", "52.52", "13.405", "--json"]);
+  assert.equal(cliOut.stops[0].id, "de-ber-hbf");
+
+  const cliComma = await runCliJson(["near", "47.378,8.540", "--json"]);
+  assert.equal(cliComma.stops[0].id, "ch-zrh-hb");
+
+  const cliFlagsBefore = await runCliJson(["--json", "near", "47.378", "8.540"]);
+  assert.equal(cliFlagsBefore.stops[0].id, "ch-zrh-hb");
+
+  const cliLiveFlagBeforeArg = await runCliJson(["--json", "departures", "--live", "de-ber-hbf", "--limit", "2"]);
+  assert.equal(cliLiveFlagBeforeArg.stopId, "de-ber-hbf");
+  assert.equal(cliLiveFlagBeforeArg.fallback, true);
+  assert.equal(cliLiveFlagBeforeArg.departures.length, 2);
+
+  // Direct `node src/server.mjs` entrypoint test
+  const directServerOut = await new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [path.join(ROOT, "src", "server.mjs")], {
+      env: { ...process.env, PORT: "0", HOST: "127.0.0.1" },
       stdio: ["ignore", "pipe", "pipe"],
     });
-    let out = "";
     let err = "";
-    child.stdout.on("data", (d) => (out += d.toString("utf8")));
-    child.stderr.on("data", (d) => (err += d.toString("utf8")));
-    child.on("close", (code) => (code === 0 ? resolve(JSON.parse(out)) : reject(new Error(err))));
+    const timer = setTimeout(() => {
+      child.kill();
+      reject(new Error(`server.mjs timed out starting: ${err}`));
+    }, 5000);
+    child.stderr.on("data", async (d) => {
+      err += d.toString("utf8");
+      const m = err.match(/http:\/\/127\.0\.0\.1:(\d+)/);
+      if (m) {
+        clearTimeout(timer);
+        try {
+          const r = await fetch(`http://127.0.0.1:${m[1]}/health`);
+          const j = await r.json();
+          child.kill();
+          resolve(j);
+        } catch (e) {
+          child.kill();
+          reject(e);
+        }
+      }
+    });
+    child.on("error", (e) => {
+      clearTimeout(timer);
+      reject(e);
+    });
   });
-  assert.equal(cliOut.stops[0].id, "de-ber-hbf");
+  assert.equal(directServerOut.status, "ok");
 });
 
 test("zero dependencies, seed sync parity across data/docs/python, and required repo files", () => {
@@ -431,6 +516,7 @@ test("zero dependencies, seed sync parity across data/docs/python, and required 
     "LICENSE",
     "README.md",
     "data/SOURCES.json",
+    "docs/.nojekyll",
     "docs/index.html",
     "docs/explorer.css",
     "docs/explorer.js",

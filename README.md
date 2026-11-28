@@ -1,12 +1,12 @@
 # `@shadojus/open-transit-radar`
 
-Zero-dependency Worldwide Public Transit engine: global rail/metro hubs, GTFS CSV/TSV → `node:sqlite` compiler, curated official GTFS/GTFS-RT feed directory, allowlisted live departure adapters (Entur Norway GraphQL & Swiss OpenTransportData/stationboard), REST OpenAPI 3.1 server, CLI, MCP `2024-11-05` stdio server, Python stdlib client, and Dark-Instrument Split-Flap Radar UI.
+Zero-dependency Worldwide Public Transit engine: global rail/metro hubs, GTFS CSV/TSV → `node:sqlite` compiler, curated official GTFS/GTFS-RT feed directory, allowlisted live departure adapters (`api.entur.io` Norway GraphQL & `transport.opendata.ch` Switzerland stationboard), REST OpenAPI 3.1 server, CLI, MCP `2024-11-05` stdio server, Python stdlib client, and Dark-Instrument Split-Flap Radar UI.
 
 - **Zero runtime dependencies** (`"dependencies": {}` in Node 22.5+/24; Python 3.9+ stdlib only)
 - **99 global rail/metro/tram/ferry hubs** across `DE`, `AT`, `CH`, `FR`, `GB`, `NO`, `SE`, `FI`, `NL`, `US`, `JP`, `AU`
-- **41 curated official open transit feeds** (Mobility Database `CC0-1.0`, DELFI DE / `gtfs.de`, OpenTransportData.swiss, Entur NO, SNCF/PAN FR, TfL/BODS GB, Trafiklab SE, HSL/Digitransit FI, OVapi NL, MTA/MBTA/CTA/BART/KCM/WMATA US, GTFS-JP/ODPT JP, TfNSW/PTV/TransLink AU)
+- **41 curated official open transit feeds** (Mobility Database `CC0-1.0`, DELFI DE / `gtfs.de`, `transport.opendata.ch` / OpenTransportData.swiss, Entur NO, SNCF/PAN FR, TfL/BODS GB, Trafiklab SE, HSL/Digitransit FI, OVapi NL, MTA/MBTA/CTA/BART/KCM/WMATA US, GTFS-JP/ODPT JP, TfNSW/PTV/TransLink AU)
 - **GTFS → `node:sqlite` compiler** (`stops.txt`, `routes.txt`, `trips.txt`, `stop_times.txt`, `calendar.txt`)
-- **Strict HTTPS allowlist** for live departures (`api.entur.io`, `transport.opendata.ch`, `api.opentransportdata.swiss`)
+- **Strict HTTPS allowlist** for live departures (`api.entur.io`, `transport.opendata.ch`)
 
 ---
 
