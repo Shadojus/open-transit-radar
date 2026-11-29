@@ -26,6 +26,8 @@
   "files": [
     "src/",
     "data/seed.json",
+    "data/gtfs-feeds-world.json.gz",
+    "data/stations-world.json.gz",
     "data/SOURCES.json",
     "tools/catalog.mjs",
     "tools/build-data.mjs",

@@ -3,6 +3,7 @@
  * Zero-dependency Worldwide Public Transit (GTFS Stops, Schedules, Feed Directory & Departures).
  */
 import fs from "node:fs";
+import zlib from "node:zlib";
 import {
   parseDelimited,
   gtfsRouteTypeToMode,
@@ -486,3 +487,93 @@ export {
   fetchEnturDepartures,
   fetchSwissStationboard,
 };
+
+// ---------- Worldwide Mobility Database GTFS (2,844+ feeds / 82 countries) & World Stations (2,139+ / 79 countries) ----------
+const WORLD_FEEDS_URL = new URL("../data/gtfs-feeds-world.json.gz", import.meta.url);
+const WORLD_STATIONS_URL = new URL("../data/stations-world.json.gz", import.meta.url);
+
+let _worldFeedsCache = null;
+let _worldStationsCache = null;
+
+export function loadWorldFeeds() {
+  if (!_worldFeedsCache) {
+    _worldFeedsCache = fs.existsSync(WORLD_FEEDS_URL)
+      ? JSON.parse(zlib.gunzipSync(fs.readFileSync(WORLD_FEEDS_URL)).toString("utf8"))
+      : { totalFeeds: 0, totalCountries: 0, countryCounts: {}, feeds: [] };
+  }
+  return _worldFeedsCache;
+}
+
+export function listWorldFeedCountries() {
+  const wf = loadWorldFeeds();
+  return Object.entries(wf.countryCounts || {})
+    .map(([code, count]) => ({ code, count }))
+    .sort((a, b) => b.count - a.count || a.code.localeCompare(b.code));
+}
+
+export function listWorldFeeds({ q = "", country = "", realtimeOnly = false, limit = 100 } = {}) {
+  const wf = loadWorldFeeds();
+  const qn = normalizeText(q);
+  const cc = country ? String(country).toUpperCase().trim() : "";
+  const max = clampLimit(limit, 100, 500);
+  const out = [];
+  for (const f of wf.feeds || []) {
+    if (cc && cc !== "ALL" && f.c !== cc) continue;
+    if (realtimeOnly && !f.rt) continue;
+    if (qn && !normalizeText(`${f.n} ${f.p || ""} ${f.c || ""} ${f.r || ""} ${f.m || ""} ${f.id}`).includes(qn)) continue;
+    out.push({
+      id: f.id,
+      name: f.n,
+      provider: f.p || "",
+      country: f.c || "INT",
+      region: f.r || "",
+      city: f.m || "",
+      format: f.f || "GTFS",
+      realtime: Boolean(f.rt),
+      url: f.u || "",
+      bbox: f.b || null,
+    });
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+export function loadWorldStations() {
+  if (!_worldStationsCache) {
+    _worldStationsCache = fs.existsSync(WORLD_STATIONS_URL)
+      ? JSON.parse(zlib.gunzipSync(fs.readFileSync(WORLD_STATIONS_URL)).toString("utf8"))
+      : { totalStations: 0, totalCountries: 0, stations: [] };
+  }
+  return _worldStationsCache;
+}
+
+export function searchWorldStations(query = "", { country = "", limit = 25 } = {}) {
+  const ws = loadWorldStations();
+  const qn = normalizeText(query);
+  const cc = country ? String(country).toUpperCase().trim() : "";
+  const max = clampLimit(limit, 25, 200);
+  const out = [];
+  for (const s of ws.stations || []) {
+    if (cc && cc !== "ALL" && s.c !== cc) continue;
+    if (qn && !normalizeText(`${s.n} ${s.city || ""} ${s.id} ${s.uic || ""} ${s.amtrak || ""}`).includes(qn)) continue;
+    out.push({ id: s.id, name: s.n, city: s.city || "", country: s.c, lat: s.lat, lng: s.lon, tz: s.tz, modes: s.m || ["rail"], uic: s.uic, amtrak: s.amtrak });
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+export function worldStationsNear(lat, lng, { radiusKm = 50, country = "", limit = 25 } = {}) {
+  const ws = loadWorldStations();
+  const cc = country ? String(country).toUpperCase().trim() : "";
+  const max = clampLimit(limit, 25, 200);
+  const hits = [];
+  for (const s of ws.stations || []) {
+    if (cc && cc !== "ALL" && s.c !== cc) continue;
+    const d = haversineKm(Number(lat), Number(lng), s.lat, s.lon);
+    if (d <= radiusKm) {
+      hits.push({ id: s.id, name: s.n, city: s.city || "", country: s.c, lat: s.lat, lng: s.lon, tz: s.tz, modes: s.m || ["rail"], distanceKm: Math.round(d * 10) / 10 });
+    }
+  }
+  hits.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
+  return hits.slice(0, max);
+}
