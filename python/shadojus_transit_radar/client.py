@@ -59,6 +59,9 @@ def _normalize_text(text: str) -> str:
     return stripped.lower().strip()
 
 
+# Longer search text matches no stop but costs time on every row
+_MAX_QUERY_CHARS = 100
+
 _CITY_ALIASES = {
     "munich": "munchen", "cologne": "koln", "nuremberg": "nurnberg", "vienna": "wien", "geneva": "geneve", "genf": "geneve",
     "rome": "roma", "rom": "roma", "milan": "milano", "mailand": "milano", "venice": "venezia", "venedig": "venezia",
@@ -169,7 +172,8 @@ def search_stops(
 ) -> List[Dict[str, Any]]:
     """Case- and diacritic-insensitive search across stop name, city, and id."""
     data = seed if seed is not None else load_seed()
-    q_norm = _normalize_text(query or "")
+    query = (query or "")[:_MAX_QUERY_CHARS]
+    q_norm = _normalize_text(query)
     country_norm = country.upper().strip() if country else None
 
     ranked: List[Tuple[int, str, str, Dict[str, Any]]] = []

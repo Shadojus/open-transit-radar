@@ -78,6 +78,13 @@ export function haversineKm(lat1, lng1, lat2, lng2) {
   return 2 * EARTH_RADIUS_KM * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+// Longer search text matches no stop but costs time on every row
+const MAX_QUERY_CHARS = 100;
+
+function clampQuery(query) {
+  return String(query ?? "").slice(0, MAX_QUERY_CHARS);
+}
+
 function normalizeText(value) {
   return String(value ?? "")
     .normalize("NFKD")
@@ -187,6 +194,7 @@ export function stopsNear(lat, lng, { radiusKm = 10, mode, country, limit = 25 }
  * @param {{ country?: string, mode?: string, limit?: number }} [options]
  */
 export function searchStops(query = "", { country, mode, limit = 25 } = {}) {
+  query = clampQuery(query);
   const q = normalizeText(query);
   const countryNorm = country ? String(country).toUpperCase().trim() : null;
   const modeNorm = mode ? String(mode).toLowerCase().trim() : null;
@@ -546,7 +554,7 @@ export function listWorldFeedCountries() {
 
 export function listWorldFeeds({ q = "", country = "", realtimeOnly = false, limit = 100 } = {}) {
   const wf = loadWorldFeeds();
-  const qn = normalizeText(q);
+  const qn = normalizeText(clampQuery(q));
   const cc = country ? String(country).toUpperCase().trim() : "";
   const max = clampLimit(limit, 100, 500);
   const out = [];
@@ -582,6 +590,7 @@ export function loadWorldStations() {
 
 export function searchWorldStations(query = "", { country = "", limit = 25 } = {}) {
   const ws = loadWorldStations();
+  query = clampQuery(query);
   const qn = normalizeText(query);
   const cc = country ? String(country).toUpperCase().trim() : "";
   const max = clampLimit(limit, 25, 200);

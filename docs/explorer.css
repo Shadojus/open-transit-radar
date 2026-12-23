@@ -74,6 +74,7 @@ td a{color:var(--cyan)}
 .snip header{display:flex;justify-content:space-between;align-items:center}
 .snip pre{margin:8px 0 0;overflow:auto;color:var(--em);white-space:pre-wrap;word-break:break-all}
 button.copy{cursor:pointer;color:var(--amber);border-color:var(--amber)}
+.near-head{margin:12px 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.1em}
 footer{padding:16px;color:var(--dim);font-size:12px;text-align:center}
 @media(prefers-reduced-motion:reduce){.ch.flip{animation:none}}
 @media(max-width:1180px) and (min-width:901px),(max-width:640px){.row{grid-template-columns:73px 103px minmax(0,1fr)}.c-mode,.c-status{display:none}}

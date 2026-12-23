@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
 import test from "node:test";
-import { fetchSwissStationboard, importGtfsDirectory } from "../src/index.mjs";
+import { fetchSwissStationboard, importGtfsDirectory, listWorldFeeds, searchStops, searchWorldStations } from "../src/index.mjs";
 import { MCP_TOOLS, startMcpStdio } from "../src/mcp.mjs";
 import { createTransitServer } from "../src/server.mjs";
 
@@ -122,4 +122,11 @@ test("MCP tools take no paths or URLs, and an oversized message does not stop th
   const replies = text.trim().split("\n").map((l) => JSON.parse(l));
   assert.equal(replies[0].error.message, "Message too large");
   assert.deepEqual(replies.at(-1), { jsonrpc: "2.0", id: 7, result: {} });
+});
+
+test("overlong search text is cut before it is matched against every row", () => {
+  const tail = "\uFDFA".repeat(200_000);
+  assert.deepEqual(searchStops("zurich".padEnd(100) + tail), searchStops("zurich"));
+  assert.deepEqual(searchWorldStations("zurich".padEnd(100) + tail), searchWorldStations("zurich"));
+  assert.deepEqual(listWorldFeeds({ q: "zurich".padEnd(100) + tail }), listWorldFeeds({ q: "zurich" }));
 });
