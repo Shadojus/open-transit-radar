@@ -488,7 +488,7 @@ export {
   fetchSwissStationboard,
 };
 
-// ---------- Worldwide Mobility Database GTFS (2,844+ feeds / 82 countries) & World Stations (2,139+ / 79 countries) ----------
+// ---------- Worldwide Mobility Database GTFS (2,844+ feeds / 82 countries) & World Stations (2,101+ / 41 countries) ----------
 const WORLD_FEEDS_URL = new URL("../data/gtfs-feeds-world.json.gz", import.meta.url);
 const WORLD_STATIONS_URL = new URL("../data/stations-world.json.gz", import.meta.url);
 
