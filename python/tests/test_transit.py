@@ -73,6 +73,10 @@ class TestOfflineSeed(unittest.TestCase):
         munich = search_stops("munchen", country="DE")
         self.assertTrue(any(s["id"] == "de-muc-hbf" for s in munich))
 
+        # Spelling variants, English city names and partial names
+        for query, stop_id in (("Koeln", "de-cgn-hbf"), ("Munich", "de-muc-hbf"), ("Frankfurt Hbf", "de-fra-hbf"), ("Zuerich", "ch-zrh-hb"), ("Kings Cross", "gb-lon-kgx")):
+            self.assertEqual(search_stops(query)[0]["id"], stop_id, query)
+
         # Prefix matches rank before substring matches
         synthetic_seed = {
             "stops": [

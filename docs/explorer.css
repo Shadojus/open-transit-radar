@@ -64,7 +64,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0}dt{color:va
 .ch.flip{animation:flip .35s ease-in-out}
 @keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(-90deg);color:#553a00}100%{transform:rotateX(0)}}
 .word.cy .ch{color:var(--cyan)}.word.em .ch{color:var(--em)}.word.wh .ch{color:#eee}
-.status-live .ch{color:var(--em)}
+.status-live .ch{color:var(--em)}.word.late .ch{color:#ff7a6b}
 .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:6px}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
