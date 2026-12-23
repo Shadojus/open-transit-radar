@@ -6,6 +6,7 @@
 <title>Open Transit Radar – Departure Board &amp; Global Hub Radar</title>
 <meta name="description" content="Split-flap departure board and world map of open transit hubs. No CDN, no tracking.">
 <meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="explorer.css">
 </head>
 <body>
@@ -29,11 +30,12 @@
   </div>
   <div class="grid">
     <div class="mapwrap">
-      <svg id="map" viewBox="0 0 720 360" role="img" aria-label="World map of transit stops. Use the stop list or search for keyboard access." preserveAspectRatio="xMidYMid meet"></svg>
-      <div class="hint">Click a dot to select. Scroll wheel / buttons to zoom.
+      <svg id="map" viewBox="0 0 720 360" tabindex="0" role="application" aria-label="World map of transit stops. Arrow keys pan, plus and minus zoom, 0 resets. Use the stop list to select a stop." preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="gesture" id="gesture" aria-hidden="true">Ctrl + scroll to zoom</div>
+      <div class="hint"><span class="fine">Click a dot to select. Drag to pan, Ctrl + scroll to zoom.</span><span class="coarse">Tap a dot to select. Two fingers move and zoom.</span>
         <button id="zi" type="button" aria-label="Zoom in">+</button><button id="zo" type="button" aria-label="Zoom out">−</button><button id="zr" type="button" aria-label="Reset zoom">reset</button></div>
     </div>
-    <aside class="panel" aria-label="Stop list">
+    <aside class="panel stops" aria-label="Stop list">
       <h2>Stops</h2>
       <ul id="list" class="list"></ul>
     </aside>
@@ -67,7 +69,8 @@
   <div id="snips"></div>
 </section>
 </main>
-<footer><span id="lic"></span> · Static page, no cookies. Live data requests only to transport.opendata.ch and api.entur.io; otherwise schedule is simulated from seed data. · <a href="https://open-transit-radar.shadojus.com" target="_blank" rel="noopener noreferrer">open-transit-radar.shadojus.com</a> · <a href="https://shadojus.com/open" target="_blank" rel="noopener noreferrer">shadojus.com/open</a></footer>
+<footer><span id="lic"></span> · Static page, no cookies. Live data requests only to transport.opendata.ch and api.entur.io; otherwise departures are samples from seed data. · Map: Natural Earth (public domain) · <a href="https://open-transit-radar.shadojus.com" target="_blank" rel="noopener noreferrer">open-transit-radar.shadojus.com</a> · <a href="https://shadojus.com/open" target="_blank" rel="noopener noreferrer">shadojus.com/open</a></footer>
+<script src="world.js"></script>
 <script src="explorer.js"></script>
 </body>
 </html>

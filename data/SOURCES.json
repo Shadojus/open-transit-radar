@@ -119,6 +119,15 @@
       "url": "https://opendata.transport.nsw.gov.au/",
       "formats": ["GTFS", "GTFS-RT"],
       "attribution": "Transport for NSW, Transport Victoria, TransLink QLD (CC-BY-4.0)"
+    },
+    {
+      "id": "natural-earth",
+      "name": "Natural Earth (explorer base map, 1:50m land & borders)",
+      "region": "Global",
+      "license": "Public Domain",
+      "url": "https://www.naturalearthdata.com/",
+      "formats": ["SVG path (docs/world.js)"],
+      "attribution": "Made with Natural Earth"
     }
   ]
 }

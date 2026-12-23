@@ -520,10 +520,28 @@ test("zero dependencies, seed sync parity across data/docs/python, and required 
     "docs/index.html",
     "docs/explorer.css",
     "docs/explorer.js",
+    "docs/world.js",
     ".github/workflows/ci.yml",
     ".github/workflows/pages.yml",
     "python/pyproject.toml",
   ]) {
     assert.ok(fs.existsSync(path.join(ROOT, rel)), `Missing required file: ${rel}`);
   }
+});
+
+test("explorer: diacritic-insensitive filters and bounded map camera", async () => {
+  const vm = await import("node:vm");
+  const sandbox = { module: { exports: {} }, URL, Intl, console };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, "docs", "explorer.js"), "utf8"), sandbox);
+  const { filterStops, clampView, zoomView } = sandbox.module.exports;
+  const { stops } = JSON.parse(fs.readFileSync(path.join(ROOT, "docs", "transit.json"), "utf8"));
+
+  assert.ok(filterStops(stops, { query: "zurich" }).some((s) => s.id === "ch-zrh-hb"));
+  assert.equal(filterStops(stops, {}).length, stops.length);
+  assert.equal(filterStops(stops, { modes: [] }).length, 0);
+
+  assert.deepEqual({ ...clampView({ x: -500, y: 900, w: 100 }) }, { x: 0, y: 310, w: 100, h: 50 });
+  const z = zoomView({ x: 0, y: 0, w: 720, h: 360 }, 0.5, 400, 80);
+  assert.deepEqual({ ...z }, { x: 200, y: 40, w: 360, h: 180 });
+  assert.equal(zoomView(z, 100).w, 720);
 });
