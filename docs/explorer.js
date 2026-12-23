@@ -816,7 +816,7 @@
 
     const near = nearestStops(stop, state.data.stops, 5);
     if (near.length) {
-      box.append(el('h3', { class: 'dim', text: 'Nearest hubs', style: 'margin:12px 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.1em' }));
+      box.append(el('h3', { class: 'dim near-head', text: 'Nearest hubs' }));
       const ul = el('ul', { class: 'near' });
       for (const n of near) {
         const kmStr = n.km < 10 ? n.km.toFixed(1) : Math.round(n.km);
