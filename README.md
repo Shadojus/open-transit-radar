@@ -42,14 +42,21 @@ const fromSqlite = await departures("STOP_1", { sqlitePath: "./transit.sqlite" }
 
 ## CLI
 
+There is nothing to install. Clone the repository and run it with Node 22.5+:
+
 ```bash
-npx @shadojus/open-transit-radar near 52.52 13.405 --radius-km 10 --json
-npx @shadojus/open-transit-radar search zurich
-npx @shadojus/open-transit-radar departures de-ber-hbf --limit 8
-npx @shadojus/open-transit-radar departures no-osl-s --live
-npx @shadojus/open-transit-radar feeds --country CH --realtime
-npx @shadojus/open-transit-radar import-gtfs ./gtfs-dir ./transit.sqlite
-npx @shadojus/open-transit-radar serve --port 8787
+git clone https://github.com/Shadojus/open-transit-radar.git
+cd open-transit-radar
+```
+
+```bash
+node src/cli.mjs near 52.52 13.405 --radius-km 10 --json
+node src/cli.mjs search zurich
+node src/cli.mjs departures de-ber-hbf --limit 8
+node src/cli.mjs departures no-osl-s --live
+node src/cli.mjs feeds --country CH --realtime
+node src/cli.mjs import-gtfs ./gtfs-dir ./transit.sqlite
+node src/cli.mjs serve --port 8787
 ```
 
 ## REST API (OpenAPI 3.1.0)
@@ -74,8 +81,8 @@ Features: CORS headers, SHA-256 `ETag` with `If-None-Match` → `304 Not Modifie
 {
   "mcpServers": {
     "open-transit-radar": {
-      "command": "npx",
-      "args": ["-y", "@shadojus/open-transit-radar", "--mcp"]
+      "command": "node",
+      "args": ["/path/to/open-transit-radar/src/cli.mjs", "--mcp"]
     }
   }
 }
@@ -110,6 +117,10 @@ See [data/SOURCES.json](data/SOURCES.json) for full upstream licensing and attri
 node --test test/*.test.mjs
 python -m unittest discover -s python/tests
 ```
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for how to report a vulnerability.
 
 ## License
 

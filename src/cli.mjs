@@ -92,7 +92,8 @@ function printResult(data, asJson, formatter) {
   if (asJson) {
     process.stdout.write(`${JSON.stringify(data, null, 2)}\n`);
   } else {
-    process.stdout.write(`${formatter(data)}\n`);
+    // Feed text is third-party data: drop control characters so it cannot drive the terminal.
+    process.stdout.write(`${formatter(data).replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g, "")}\n`);
   }
 }
 

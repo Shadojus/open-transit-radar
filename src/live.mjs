@@ -54,6 +54,40 @@ function normalizeMode(rawMode) {
   return "rail";
 }
 
+const MAX_LIVE_BYTES = 5_000_000;
+// C0/C1 control characters and bidi overrides have no place in a departure board.
+const UNSAFE_TEXT = /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]+/g;
+
+/**
+ * Normalizes free text from live upstreams to a bounded, printable single line.
+ * @param {unknown} value
+ * @param {number} [max]
+ * @returns {string}
+ */
+export function cleanText(value, max = 200) {
+  if (typeof value !== "string" && typeof value !== "number") return "";
+  return String(value).replace(UNSAFE_TEXT, " ").trim().slice(0, max);
+}
+
+/** Reads a JSON response body, giving up once it exceeds MAX_LIVE_BYTES. */
+export async function readBoundedJson(res) {
+  const reader = res.body?.getReader?.();
+  if (!reader) return await res.json();
+  const chunks = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_LIVE_BYTES) {
+      reader.cancel().catch(() => {});
+      throw new Error("Live upstream response too large");
+    }
+    chunks.push(value);
+  }
+  return JSON.parse(Buffer.concat(chunks, total).toString("utf8"));
+}
+
 function toUtcIso(rawIso) {
   if (!rawIso) return null;
   const d = new Date(rawIso);
@@ -78,12 +112,14 @@ async function fetchJsonWithTimeout(url, init, fetchImpl, timeoutMs) {
   try {
     const res = await fetchImpl(validated.toString(), {
       ...init,
+      // The allowlist only covers the first URL, so never follow a redirect.
+      redirect: "error",
       signal: controller ? controller.signal : undefined,
     });
     if (!res || !res.ok) {
       throw new Error(`Live upstream returned HTTP ${res ? res.status : "unknown"}`);
     }
-    return await res.json();
+    return await readBoundedJson(res);
   } finally {
     if (timer) clearTimeout(timer);
   }
@@ -162,15 +198,15 @@ export async function fetchEnturDepartures(
     const lineObj = call.serviceJourney?.line || {};
     return {
       stopId,
-      lineId: lineObj.id || lineObj.publicCode || "entur",
-      line: lineObj.publicCode || lineObj.id || "—",
+      lineId: cleanText(lineObj.id) || cleanText(lineObj.publicCode) || "entur",
+      line: cleanText(lineObj.publicCode) || cleanText(lineObj.id) || "—",
       mode: normalizeMode(lineObj.transportMode),
-      headsign: call.destinationDisplay?.frontText || "",
+      headsign: cleanText(call.destinationDisplay?.frontText),
       scheduled: scheduled || expected || new Date().toISOString(),
       expected: expected || scheduled || new Date().toISOString(),
       scheduledLocal: toLocalHm(expectedRaw || aimedRaw) || "00:00",
       delaySec,
-      platform: call.quay?.publicCode || null,
+      platform: cleanText(call.quay?.publicCode, 40) || null,
       source: "entur-graphql",
       realtime: Boolean(call.realtime),
     };
@@ -223,20 +259,21 @@ export async function fetchSwissStationboard(
         : scheduled && expected
           ? Math.round((new Date(expected).getTime() - new Date(scheduled).getTime()) / 1000)
           : 0;
-    const cat = String(item.category || "").trim();
-    const num = String(item.number || "").trim();
-    const line = [cat, num].filter(Boolean).join(" ") || item.name || "—";
+    const cat = cleanText(item.category);
+    const num = cleanText(item.number);
+    const name = cleanText(item.name);
+    const line = [cat, num].filter(Boolean).join(" ") || name || "—";
     return {
       stopId,
-      lineId: item.name || line,
+      lineId: name || line,
       line,
       mode: normalizeMode(cat),
-      headsign: item.to || "",
+      headsign: cleanText(item.to),
       scheduled: scheduled || expected || new Date().toISOString(),
       expected: expected || scheduled || new Date().toISOString(),
       scheduledLocal: toLocalHm(progRaw || depRaw) || "00:00",
       delaySec,
-      platform: item.stop?.prognosis?.platform || item.stop?.platform || null,
+      platform: cleanText(item.stop?.prognosis?.platform, 40) || cleanText(item.stop?.platform, 40) || null,
       source: "opentransportdata-ch",
       realtime: Boolean(item.stop?.prognosis?.departure || delayMin !== null),
     };

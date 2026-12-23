@@ -6,7 +6,7 @@ import math
 import os
 from typing import Any, Dict, List, Optional, Tuple, Union
 import unicodedata
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 try:
@@ -17,6 +17,7 @@ except ImportError:  # pragma: no cover
 
 
 EARTH_RADIUS_KM = 6371.0088
+MAX_RESPONSE_BYTES = 10_000_000
 
 _SEED_CACHE: Optional[Dict[str, Any]] = None
 
@@ -268,6 +269,10 @@ class TransitRadarClient:
         base_url: str = "http://127.0.0.1:8787",
         timeout: float = 10.0,
     ) -> None:
+        # urlopen also accepts file:// and ftp://, which a REST base URL never needs.
+        parts = urlsplit(base_url)
+        if parts.scheme not in ("http", "https") or not parts.netloc:
+            raise ValueError("base_url must be an http:// or https:// URL")
         self.base_url = base_url.rstrip("/")
         self.timeout = float(timeout)
 
@@ -290,8 +295,10 @@ class TransitRadarClient:
             method="GET",
         )
         with urlopen(req, timeout=self.timeout) as resp:
-            raw = resp.read().decode("utf-8")
-        return json.loads(raw)
+            raw = resp.read(MAX_RESPONSE_BYTES + 1)
+        if len(raw) > MAX_RESPONSE_BYTES:
+            raise ValueError("Server response too large")
+        return json.loads(raw.decode("utf-8"))
 
     def stops_near(
         self,
