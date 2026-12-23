@@ -15,6 +15,7 @@ import {
   departures,
   listFeeds,
 } from "./index.mjs";
+import { readBoundedJson } from "./live.mjs";
 
 /**
  * Expands an IPv6 string to 8 4-hex-digit groups and collapses it to its /64 subnet key.
@@ -190,6 +191,60 @@ export function buildOpenApiSpec(baseUrl = "http://127.0.0.1:8787") {
   };
 }
 
+const VALID_HOST = /^(?:[a-z0-9_][a-z0-9._-]{0,252}|\[[0-9a-f:.]{2,45}\])(?::\d{1,5})?$/i;
+
+/**
+ * Picks the client address. Behind a trusted proxy the last X-Forwarded-For entry is the
+ * one that proxy appended; earlier entries are supplied by the client and can be forged.
+ */
+function resolveClientIp(req, trustProxy) {
+  if (trustProxy) {
+    const last = String(req.headers["x-forwarded-for"] || "").split(",").at(-1).trim();
+    if (net.isIP(last)) return last;
+  }
+  return req.socket?.remoteAddress || "unknown";
+}
+
+/**
+ * Wraps fetch so identical live requests share one upstream call for `ttlMs`, and at most
+ * `maxInFlight` upstream calls run at once.
+ */
+function createLiveFetch(fetchImpl, { ttlMs = 15_000, maxEntries = 200, maxInFlight = 8 } = {}) {
+  const cache = new Map();
+  let inFlight = 0;
+
+  return async (url, init = {}) => {
+    const key = `${init.method || "GET"} ${url} ${init.body || ""}`;
+    const now = Date.now();
+    let entry = cache.get(key);
+    if (!entry || now >= entry.expiresAt) {
+      if (inFlight >= maxInFlight) throw new Error("Live upstream busy, try again shortly");
+      for (const [k, e] of cache) {
+        if (now >= e.expiresAt) cache.delete(k);
+      }
+      if (cache.size >= maxEntries) cache.delete(cache.keys().next().value);
+
+      inFlight++;
+      const text = (async () => {
+        try {
+          const res = await fetchImpl(url, init);
+          if (!res?.ok) throw new Error(`Live upstream returned HTTP ${res ? res.status : "unknown"}`);
+          return JSON.stringify(await readBoundedJson(res));
+        } finally {
+          inFlight--;
+        }
+      })();
+      entry = { text, expiresAt: now + ttlMs };
+      cache.set(key, entry);
+      text.catch(() => {
+        if (cache.get(key) === entry) cache.delete(key);
+      });
+    }
+    const body = await entry.text;
+    return { ok: true, status: 200, json: async () => JSON.parse(body) };
+  };
+}
+
 function parseBool(v) {
   if (!v) return false;
   const s = String(v).toLowerCase().trim();
@@ -240,6 +295,7 @@ export function createTransitServer({
   trustProxy = false,
 } = {}) {
   const limiter = new RateLimiter({ max: rateLimitMax, windowMs: rateLimitWindowMs });
+  const liveFetch = createLiveFetch(fetchImpl ?? globalThis.fetch);
 
   const server = http.createServer(async (req, res) => {
     try {
@@ -259,9 +315,7 @@ export function createTransitServer({
         return;
       }
 
-      const forwarded = trustProxy ? String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() : "";
-      const clientIp = forwarded || req.socket?.remoteAddress || "unknown";
-      const rl = limiter.check(clientIp);
+      const rl = limiter.check(resolveClientIp(req, trustProxy));
       res.setHeader("X-RateLimit-Limit", String(rl.limit));
       res.setHeader("X-RateLimit-Remaining", String(rl.remaining));
       res.setHeader("X-RateLimit-Reset", String(Math.ceil(rl.resetAt / 1000)));
@@ -278,7 +332,17 @@ export function createTransitServer({
       }
 
       const host = req.headers.host || "127.0.0.1:8787";
-      const url = new URL(req.url || "/", `http://${host}`);
+      if (!VALID_HOST.test(host)) {
+        sendJson(req, res, 400, { error: "Invalid Host header" }, { etag: false, cacheControl: "no-store" });
+        return;
+      }
+      let url;
+      try {
+        url = new URL(req.url || "/", "http://localhost");
+      } catch {
+        sendJson(req, res, 400, { error: "Invalid request URL" }, { etag: false, cacheControl: "no-store" });
+        return;
+      }
       const pathname = url.pathname.replace(/\/+$/, "") || "/";
 
       if (pathname === "/health") {
@@ -301,6 +365,7 @@ export function createTransitServer({
       }
 
       if (pathname === "/openapi.json") {
+        res.setHeader("Vary", "Host");
         sendJson(req, res, 200, buildOpenApiSpec(`http://${host}`), { cacheControl: "public, max-age=300" });
         return;
       }
@@ -353,13 +418,19 @@ export function createTransitServer({
 
       const depMatch = pathname.match(/^\/v1\/stops\/([^/]+)\/departures$/);
       if (depMatch) {
-        const stopId = decodeURIComponent(depMatch[1]);
+        let stopId;
+        try {
+          stopId = decodeURIComponent(depMatch[1]);
+        } catch {
+          sendJson(req, res, 400, { error: "Invalid stop ID encoding" }, { etag: false });
+          return;
+        }
         const atParam = url.searchParams.get("at");
         const at = atParam || new Date(Math.floor(Date.now() / 60_000) * 60_000).toISOString();
         const limit = url.searchParams.get("limit") ? Number(url.searchParams.get("limit")) : 15;
         const live = parseBool(url.searchParams.get("live"));
         try {
-          const result = await departures(stopId, { at, limit, live, fetchImpl });
+          const result = await departures(stopId, { at, limit, live, fetchImpl: liveFetch });
           if (!result.stop) {
             sendJson(req, res, 404, { error: `Unknown stop: ${stopId}` }, { etag: false });
             return;
@@ -373,10 +444,15 @@ export function createTransitServer({
 
       sendJson(req, res, 404, { error: "Not Found", path: pathname }, { etag: false });
     } catch (err) {
-      sendJson(req, res, 500, { error: err instanceof Error ? err.message : "Internal Server Error" }, { etag: false });
+      process.stderr.write(`open-transit-radar request failed: ${err instanceof Error ? err.stack : String(err)}\n`);
+      if (res.headersSent) res.destroy();
+      else sendJson(req, res, 500, { error: "Internal Server Error" }, { etag: false, cacheControl: "no-store" });
     }
   });
 
+  // Slow clients must not hold sockets open.
+  server.headersTimeout = 10_000;
+  server.requestTimeout = 15_000;
   server.rateLimiter = limiter;
   return server;
 }

@@ -14,6 +14,8 @@ import {
 
 export const MCP_PROTOCOL_VERSION = "2024-11-05";
 
+const MAX_MESSAGE_BYTES = 10_000_000;
+
 export const MCP_TOOLS = [
   {
     name: "stops_near",
@@ -284,6 +286,11 @@ export function startMcpStdio({ input = process.stdin, output = process.stdout, 
   let chain = Promise.resolve();
   input.on("data", (chunk) => {
     const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, "utf8");
+    if (buffer.length + buf.length > MAX_MESSAGE_BYTES) {
+      buffer = Buffer.alloc(0);
+      writeResponse({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Message too large" } }, false);
+      return;
+    }
     buffer = Buffer.concat([buffer, buf]);
     chain = chain.then(processBuffer);
   });

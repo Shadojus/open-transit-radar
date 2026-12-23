@@ -158,6 +158,23 @@ function readGtfsTable(dirPath, filename) {
   return parseDelimited(content);
 }
 
+/** Refuses to replace anything but an empty file or an existing SQLite database. */
+function assertReplaceable(filePath) {
+  const stat = fs.lstatSync(filePath);
+  if (stat.isFile() && stat.size === 0) return;
+  if (stat.isFile()) {
+    const magic = Buffer.alloc(16);
+    const fd = fs.openSync(filePath, "r");
+    try {
+      fs.readSync(fd, magic, 0, 16, 0);
+    } finally {
+      fs.closeSync(fd);
+    }
+    if (magic.toString("latin1") === "SQLite format 3\0") return;
+  }
+  throw new Error(`Refusing to overwrite ${filePath}: not a SQLite database`);
+}
+
 /**
  * Compiles a GTFS directory (`stops.txt`, `routes.txt`, `trips.txt`,
  * `stop_times.txt`, `calendar.txt`) into a `node:sqlite` database file.
@@ -189,6 +206,7 @@ export function importGtfsDirectory(dirPath, sqlitePath) {
   if (sqlitePath !== ":memory:") {
     fs.mkdirSync(path.dirname(path.resolve(sqlitePath)), { recursive: true });
     if (fs.existsSync(sqlitePath)) {
+      assertReplaceable(sqlitePath);
       fs.unlinkSync(sqlitePath);
     }
   }

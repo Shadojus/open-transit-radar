@@ -42,14 +42,16 @@ const fromSqlite = await departures("STOP_1", { sqlitePath: "./transit.sqlite" }
 
 ## CLI
 
+The package is installed from this repository (needs `git`). Append `#<commit>` to pin a version.
+
 ```bash
-npx @shadojus/open-transit-radar near 52.52 13.405 --radius-km 10 --json
-npx @shadojus/open-transit-radar search zurich
-npx @shadojus/open-transit-radar departures de-ber-hbf --limit 8
-npx @shadojus/open-transit-radar departures no-osl-s --live
-npx @shadojus/open-transit-radar feeds --country CH --realtime
-npx @shadojus/open-transit-radar import-gtfs ./gtfs-dir ./transit.sqlite
-npx @shadojus/open-transit-radar serve --port 8787
+npx github:Shadojus/open-transit-radar near 52.52 13.405 --radius-km 10 --json
+npx github:Shadojus/open-transit-radar search zurich
+npx github:Shadojus/open-transit-radar departures de-ber-hbf --limit 8
+npx github:Shadojus/open-transit-radar departures no-osl-s --live
+npx github:Shadojus/open-transit-radar feeds --country CH --realtime
+npx github:Shadojus/open-transit-radar import-gtfs ./gtfs-dir ./transit.sqlite
+npx github:Shadojus/open-transit-radar serve --port 8787
 ```
 
 ## REST API (OpenAPI 3.1.0)
@@ -75,7 +77,7 @@ Features: CORS headers, SHA-256 `ETag` with `If-None-Match` → `304 Not Modifie
   "mcpServers": {
     "open-transit-radar": {
       "command": "npx",
-      "args": ["-y", "@shadojus/open-transit-radar", "--mcp"]
+      "args": ["-y", "github:Shadojus/open-transit-radar", "--mcp"]
     }
   }
 }
@@ -110,6 +112,10 @@ See [data/SOURCES.json](data/SOURCES.json) for full upstream licensing and attri
 node --test test/*.test.mjs
 python -m unittest discover -s python/tests
 ```
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for how to report a vulnerability.
 
 ## License
 
