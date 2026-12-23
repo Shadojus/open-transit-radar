@@ -1356,10 +1356,6 @@
         {
           "id": "de-nue-hbf",
           "offsetMin": 190
-        },
-        {
-          "id": "de-muc-hbf",
-          "offsetMin": 270
         }
       ]
     },
@@ -1398,10 +1394,6 @@
         {
           "id": "de-cgn-hbf",
           "offsetMin": 235
-        },
-        {
-          "id": "de-ham-hbf",
-          "offsetMin": 360
         }
       ]
     },
@@ -1436,10 +1428,6 @@
         {
           "id": "de-haj-hbf",
           "offsetMin": 130
-        },
-        {
-          "id": "de-ber-hbf",
-          "offsetMin": 230
         }
       ]
     },
@@ -1496,10 +1484,6 @@
         {
           "id": "at-lnz-hbf",
           "offsetMin": 75
-        },
-        {
-          "id": "at-szg-hbf",
-          "offsetMin": 150
         }
       ]
     },
@@ -1534,10 +1518,6 @@
         {
           "id": "at-szg-hbf",
           "offsetMin": 390
-        },
-        {
-          "id": "at-inn-hbf",
-          "offsetMin": 480
         }
       ]
     },
@@ -1606,10 +1586,6 @@
         {
           "id": "ch-ber",
           "offsetMin": 0
-        },
-        {
-          "id": "ch-luz",
-          "offsetMin": 60
         }
       ]
     },
@@ -1636,10 +1612,6 @@
         {
           "id": "ch-zrh-hb",
           "offsetMin": 0
-        },
-        {
-          "id": "ch-bsl-sbb",
-          "offsetMin": 55
         }
       ]
     },
@@ -1649,7 +1621,7 @@
       "mode": "rail",
       "agency": "SNCF",
       "country": "FR",
-      "headsign": "Lyon Part-Dieu",
+      "headsign": "Marseille Saint-Charles",
       "days": [
         1,
         2,
@@ -1670,10 +1642,6 @@
         {
           "id": "fr-lyo-pd",
           "offsetMin": 118
-        },
-        {
-          "id": "fr-mrs-stc",
-          "offsetMin": 200
         }
       ]
     },
@@ -1700,10 +1668,6 @@
         {
           "id": "fr-par-mont",
           "offsetMin": 0
-        },
-        {
-          "id": "fr-bod-sj",
-          "offsetMin": 125
         }
       ]
     },
@@ -1734,10 +1698,6 @@
         {
           "id": "gb-lds",
           "offsetMin": 135
-        },
-        {
-          "id": "gb-edi-wav",
-          "offsetMin": 270
         }
       ]
     },
@@ -1772,10 +1732,6 @@
         {
           "id": "gb-man-pic",
           "offsetMin": 125
-        },
-        {
-          "id": "gb-gla-cen",
-          "offsetMin": 270
         }
       ]
     },
@@ -1828,10 +1784,6 @@
         {
           "id": "no-osl-s",
           "offsetMin": 0
-        },
-        {
-          "id": "no-bgo",
-          "offsetMin": 400
         }
       ]
     },
@@ -1858,10 +1810,6 @@
         {
           "id": "no-osl-s",
           "offsetMin": 0
-        },
-        {
-          "id": "no-osl-gardermoen",
-          "offsetMin": 19
         }
       ]
     },
@@ -1888,10 +1836,6 @@
         {
           "id": "se-sto-c",
           "offsetMin": 0
-        },
-        {
-          "id": "se-got-c",
-          "offsetMin": 185
         }
       ]
     },
@@ -1918,10 +1862,6 @@
         {
           "id": "se-lnd-c",
           "offsetMin": 0
-        },
-        {
-          "id": "se-mmx-c",
-          "offsetMin": 12
         }
       ]
     },
@@ -1974,10 +1914,6 @@
         {
           "id": "fi-hel-rata",
           "offsetMin": 0
-        },
-        {
-          "id": "fi-tre",
-          "offsetMin": 95
         }
       ]
     },
@@ -2030,10 +1966,6 @@
         {
           "id": "fi-hel-rata",
           "offsetMin": 0
-        },
-        {
-          "id": "fi-hel-airport",
-          "offsetMin": 30
         }
       ]
     },
@@ -2068,10 +2000,6 @@
         {
           "id": "nl-gvc",
           "offsetMin": 35
-        },
-        {
-          "id": "nl-rtd-cs",
-          "offsetMin": 50
         }
       ]
     },
@@ -2098,10 +2026,6 @@
         {
           "id": "nl-ams-cs",
           "offsetMin": 0
-        },
-        {
-          "id": "nl-ut-cs",
-          "offsetMin": 27
         }
       ]
     },
@@ -2134,10 +2058,6 @@
         {
           "id": "us-phl-30th",
           "offsetMin": 280
-        },
-        {
-          "id": "us-was-union",
-          "offsetMin": 400
         }
       ]
     },
@@ -2228,10 +2148,6 @@
         {
           "id": "jp-kyoto",
           "offsetMin": 134
-        },
-        {
-          "id": "jp-shin-osaka",
-          "offsetMin": 150
         }
       ]
     },
@@ -2241,7 +2157,7 @@
       "mode": "rail",
       "agency": "JR East",
       "country": "JP",
-      "headsign": "Shinjuku / Shibuya",
+      "headsign": "Shibuya",
       "days": [
         1,
         2,
@@ -2266,10 +2182,6 @@
         {
           "id": "jp-shinjuku",
           "offsetMin": 24
-        },
-        {
-          "id": "jp-shibuya",
-          "offsetMin": 31
         }
       ]
     },

@@ -527,3 +527,20 @@ test("zero dependencies, seed sync parity across data/docs/python, and required 
     assert.ok(fs.existsSync(path.join(ROOT, rel)), `Missing required file: ${rel}`);
   }
 });
+
+test("data quality: no departures to the stop itself, no agencies among stations", async () => {
+  const { loadWorldStations } = await import("../src/index.mjs");
+  const { isTerminus } = await import("../tools/build-data.mjs");
+  const seed = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "seed.json"), "utf8"));
+  const names = new Map(seed.stops.map((s) => [s.id, s.name]));
+  for (const line of seed.lines) {
+    assert.ok(line.stops.length > 0, `${line.id} has no stops`);
+    const last = names.get(line.stops.at(-1).id);
+    assert.ok(!isTerminus(last, line.headsign), `${line.id}: ${last} -> ${line.headsign}`);
+  }
+
+  const world = loadWorldStations();
+  assert.equal(world.stations.length, world.totalStations);
+  assert.equal(new Set(world.stations.map((s) => s.c)).size, world.totalCountries);
+  assert.deepEqual(world.stations.filter((s) => s.src === "mdb-gtfs"), []);
+});

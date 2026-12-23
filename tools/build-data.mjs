@@ -15,6 +15,15 @@ import { HUBS, COUNTRY_TZ, CITY_TZ, LINES, FEEDS } from "./catalog.mjs";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 
+const foldName = (s) => s.normalize("NFKD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+
+/** True when `headsign` names the stop itself, e.g. "Göteborg Central" at "Göteborg Centralstation". */
+export function isTerminus(stopName, headsign) {
+  const a = foldName(stopName);
+  const b = foldName(headsign);
+  return a.includes(b) || b.includes(a);
+}
+
 export function buildSeedObject() {
   const stops = HUBS.map(([id, name, city, country, lat, lng, modes, extra = {}]) => {
     const tz = CITY_TZ[city] ?? COUNTRY_TZ[country] ?? "UTC";
@@ -33,15 +42,17 @@ export function buildSeedObject() {
     return stop;
   });
 
-  const stopIds = new Set(stops.map((s) => s.id));
+  const stopNames = new Map(stops.map((s) => [s.id, s.name]));
 
   const lines = LINES.map(([id, short, mode, agency, country, headsign, days, first, last, headwayMin, rawStops]) => {
     const lineStops = rawStops.map(([stopId, offsetMin]) => {
-      if (!stopIds.has(stopId)) {
+      if (!stopNames.has(stopId)) {
         throw new Error(`Line ${id} references unknown stop ${stopId}`);
       }
       return { id: stopId, offsetMin };
     });
+    // Seed entries are departures: nothing leaves the final stop towards itself
+    if (isTerminus(stopNames.get(lineStops.at(-1).id), headsign)) lineStops.pop();
     return {
       id,
       short,
