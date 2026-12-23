@@ -86,6 +86,36 @@ function normalizeText(value) {
     .trim();
 }
 
+// Search text: no accents or punctuation, "Hauptbahnhof" equals "Hbf"
+function searchText(value) {
+  return String(value || "").normalize("NFKD").replace(/\p{Diacritic}/gu, "").toLowerCase()
+    .replace(/ß/g, "ss").replace(/ø/g, "o").replace(/æ/g, "ae").replace(/ł/g, "l").replace(/['’]/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ").replace(/hauptbahnhof/g, "hbf").trim();
+}
+
+// Spelled-out umlauts: "Köln" -> "Koeln"
+function expandUmlauts(value) {
+  return String(value || "").normalize("NFC")
+    .replace(/[äæÄÆ]/g, "ae").replace(/[öøÖØ]/g, "oe").replace(/[üÜ]/g, "ue").replace(/[åÅ]/g, "aa");
+}
+
+const CITY_ALIASES = {
+  munich: "munchen", cologne: "koln", nuremberg: "nurnberg", vienna: "wien", geneva: "geneve", genf: "geneve",
+  rome: "roma", rom: "roma", milan: "milano", mailand: "milano", venice: "venezia", venedig: "venezia",
+  florence: "firenze", florenz: "firenze", naples: "napoli", neapel: "napoli", turin: "torino",
+  prague: "praha", prag: "praha", warsaw: "warszawa", warschau: "warszawa", brussels: "bruxelles", brussel: "bruxelles",
+  antwerp: "antwerpen", copenhagen: "kobenhavn", kopenhagen: "kobenhavn", gothenburg: "goteborg",
+  lisbon: "lisboa", lissabon: "lisboa", seville: "sevilla", cracow: "krakow", krakau: "krakow"
+};
+
+/** True when every word of the query starts a word of the text, whatever the spelling variant. */
+function matchesWords(text, query) {
+  const tokens = searchText(query).split(" ").filter(Boolean);
+  if (!tokens.length) return false;
+  const words = `${searchText(text)} ${searchText(expandUmlauts(text))}`.split(" ");
+  return tokens.every((t) => words.some((w) => w.startsWith(t) || (Object.hasOwn(CITY_ALIASES, t) && w.startsWith(CITY_ALIASES[t]))));
+}
+
 function clampLimit(limit, fallback = 25, max = 200) {
   const n = Number(limit);
   if (!Number.isFinite(n) || n <= 0) return fallback;
@@ -151,6 +181,7 @@ export function stopsNear(lat, lng, { radiusKm = 10, mode, country, limit = 25 }
 
 /**
  * Diacritic- and case-insensitive stop search across name, city, ID, UIC, and Entur ID.
+ * Also accepts spelled-out umlauts ("Koeln"), common English city names and loose word order.
  * Prefix matches rank ahead of substring matches.
  * @param {string} query
  * @param {{ country?: string, mode?: string, limit?: number }} [options]
@@ -186,6 +217,8 @@ export function searchStops(query = "", { country, mode, limit = 25 } = {}) {
       rank = 2;
     } else if (name.includes(q) || city.includes(q) || id.includes(q) || uic.includes(q) || entur.includes(q)) {
       rank = 3;
+    } else if (matchesWords(`${stop.name} ${stop.city}`, query)) {
+      rank = 4;
     }
     if (rank >= 0) {
       scored.push({ rank, stop });
@@ -555,7 +588,11 @@ export function searchWorldStations(query = "", { country = "", limit = 25 } = {
   const out = [];
   for (const s of ws.stations || []) {
     if (cc && cc !== "ALL" && s.c !== cc) continue;
-    if (qn && !normalizeText(`${s.n} ${s.city || ""} ${s.id} ${s.uic || ""} ${s.amtrak || ""}`).includes(qn)) continue;
+    if (
+      qn &&
+      !normalizeText(`${s.n} ${s.city || ""} ${s.id} ${s.uic || ""} ${s.amtrak || ""}`).includes(qn) &&
+      !matchesWords(`${s.n} ${s.city || ""}`, query)
+    ) continue;
     out.push({ id: s.id, name: s.n, city: s.city || "", country: s.c, lat: s.lat, lng: s.lon, tz: s.tz, modes: s.m || ["rail"], uic: s.uic, amtrak: s.amtrak });
     if (out.length >= max) break;
   }

@@ -59,6 +59,41 @@ def _normalize_text(text: str) -> str:
     return stripped.lower().strip()
 
 
+_CITY_ALIASES = {
+    "munich": "munchen", "cologne": "koln", "nuremberg": "nurnberg", "vienna": "wien", "geneva": "geneve", "genf": "geneve",
+    "rome": "roma", "rom": "roma", "milan": "milano", "mailand": "milano", "venice": "venezia", "venedig": "venezia",
+    "florence": "firenze", "florenz": "firenze", "naples": "napoli", "neapel": "napoli", "turin": "torino",
+    "prague": "praha", "prag": "praha", "warsaw": "warszawa", "warschau": "warszawa", "brussels": "bruxelles", "brussel": "bruxelles",
+    "antwerp": "antwerpen", "copenhagen": "kobenhavn", "kopenhagen": "kobenhavn", "gothenburg": "goteborg",
+    "lisbon": "lisboa", "lissabon": "lisboa", "seville": "sevilla", "cracow": "krakow", "krakau": "krakow",
+}
+
+_UMLAUTS = str.maketrans(
+    {"ä": "ae", "æ": "ae", "ö": "oe", "ø": "oe", "ü": "ue", "å": "aa", "Ä": "ae", "Æ": "ae", "Ö": "oe", "Ø": "oe", "Ü": "ue", "Å": "aa"}
+)
+
+
+def _search_text(text: str) -> str:
+    """Search form: no accents or punctuation, "Hauptbahnhof" equals "Hbf"."""
+    plain = _normalize_text(text)
+    for src, dst in (("ß", "ss"), ("ø", "o"), ("æ", "ae"), ("ł", "l"), ("'", ""), ("’", "")):
+        plain = plain.replace(src, dst)
+    words = "".join(ch if ch.isalnum() else " " for ch in plain).split()
+    return " ".join(words).replace("hauptbahnhof", "hbf")
+
+
+def _matches_words(text: str, query: str) -> bool:
+    """True when every word of the query starts a word of the text, whatever the spelling variant."""
+    tokens = _search_text(query).split()
+    if not tokens:
+        return False
+    expanded = unicodedata.normalize("NFC", text).translate(_UMLAUTS)
+    words = (_search_text(text) + " " + _search_text(expanded)).split()
+    return all(
+        any(w.startswith(t) or (t in _CITY_ALIASES and w.startswith(_CITY_ALIASES[t])) for w in words) for t in tokens
+    )
+
+
 def _resolve_tz(tz_name: Optional[str]) -> Any:
     """Resolve an IANA timezone name, falling back to UTC if tzdata is missing."""
     if not tz_name or ZoneInfo is None:
@@ -157,6 +192,8 @@ def search_stops(
             ranked.append((0, name_norm, id_norm, dict(stop)))
         elif q_norm in name_norm or q_norm in city_norm or q_norm in id_norm:
             ranked.append((1, name_norm, id_norm, dict(stop)))
+        elif _matches_words(f"{stop.get('name', '')} {stop.get('city', '')}", query):
+            ranked.append((2, name_norm, id_norm, dict(stop)))
 
     ranked.sort(key=lambda entry: (entry[0], entry[1], entry[2]))
     results = [entry[3] for entry in ranked]

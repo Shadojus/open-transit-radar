@@ -128,6 +128,42 @@
       "url": "https://www.naturalearthdata.com/",
       "formats": ["SVG path (docs/world.js)"],
       "attribution": "Made with Natural Earth"
+    },
+    {
+      "id": "trainline-stations",
+      "name": "Trainline EU Open Stations (data/stations-world.json.gz)",
+      "region": "Europe",
+      "license": "ODbL-1.0",
+      "url": "https://github.com/trainline-eu/stations",
+      "formats": ["CSV"],
+      "attribution": "Station data © Trainline and contributors (ODbL-1.0)"
+    },
+    {
+      "id": "irail-stations",
+      "name": "iRail stations (data/stations-world.json.gz)",
+      "region": "BE",
+      "license": "CC0-1.0",
+      "url": "https://github.com/iRail/stations",
+      "formats": ["CSV"],
+      "attribution": "iRail (CC0-1.0)"
+    },
+    {
+      "id": "amtraker",
+      "name": "Amtraker v3 station list (data/stations-world.json.gz)",
+      "region": "US/CA",
+      "license": "No explicit data licence published; station codes, names and coordinates only",
+      "url": "https://amtraker.com/",
+      "formats": ["JSON"],
+      "attribution": "Station list via Amtraker; unofficial, not affiliated with Amtrak or VIA Rail"
+    },
+    {
+      "id": "mbta-v3",
+      "name": "MBTA V3 API (data/stations-world.json.gz)",
+      "region": "US",
+      "license": "MassDOT Developers License Agreement",
+      "url": "https://www.mbta.com/developers/v3-api",
+      "formats": ["JSON"],
+      "attribution": "Massachusetts Bay Transportation Authority (MBTA)"
     }
   ]
 }

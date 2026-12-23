@@ -23,6 +23,7 @@ import {
   ALLOWED_LIVE_HOSTS,
   isAllowedLiveUrl,
   assertAllowedLiveUrl,
+  searchWorldStations,
 } from "../src/index.mjs";
 import { createTransitServer, normalizeClientKey, RateLimiter } from "../src/server.mjs";
 import { handleMcpMessage, MCP_PROTOCOL_VERSION } from "../src/mcp.mjs";
@@ -65,6 +66,12 @@ test("haversineKm, stopsNear, searchStops, and listFeeds", () => {
   assert.equal(zurich[0].id, "ch-zrh-hb");
   const munich = searchStops("munchen");
   assert.equal(munich[0].id, "de-muc-hbf");
+  // Spelling variants, English city names and partial names
+  for (const [q, id] of [["Koeln", "de-cgn-hbf"], ["Munich", "de-muc-hbf"], ["Frankfurt Hbf", "de-fra-hbf"], ["Zuerich", "ch-zrh-hb"], ["Kings Cross", "gb-lon-kgx"]]) {
+    assert.equal(searchStops(q)[0]?.id, id, q);
+    assert.ok(searchWorldStations(q).length > 0, q);
+  }
+  assert.equal(searchStops("constructor").length, 0);
   const byUic = searchStops("8503000");
   assert.equal(byUic[0].id, "ch-zrh-hb");
 
@@ -550,10 +557,18 @@ test("explorer: diacritic-insensitive filters and bounded map camera", async () 
   const vm = await import("node:vm");
   const sandbox = { module: { exports: {} }, URL, Intl, console };
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, "docs", "explorer.js"), "utf8"), sandbox);
-  const { filterStops, clampView, zoomView } = sandbox.module.exports;
+  const { filterStops, clampView, zoomView, normalizeOpendataCh } = sandbox.module.exports;
   const { stops } = JSON.parse(fs.readFileSync(path.join(ROOT, "docs", "transit.json"), "utf8"));
 
   assert.ok(filterStops(stops, { query: "zurich" }).some((s) => s.id === "ch-zrh-hb"));
+  assert.ok(filterStops(stops, { query: "Koeln" }).some((s) => s.id === "de-cgn-hbf"));
+  assert.ok(filterStops(stops, { query: "Frankfurt Hbf" }).some((s) => s.id === "de-fra-hbf"));
+  const [late] = normalizeOpendataCh(
+    { stationboard: [{ category: "IC", number: "1", to: "Bern", stop: { departure: "2026-01-05T12:00:00+0100", delay: 4, prognosis: {} } }] },
+    "Europe/Zurich"
+  );
+  assert.equal(late.time, "12:04");
+  assert.equal(late.delayMin, 4);
   assert.equal(filterStops(stops, {}).length, stops.length);
   assert.equal(filterStops(stops, { modes: [] }).length, 0);
 

@@ -168,14 +168,19 @@
   function normalizeOpendataCh(payload, tz) {
     const list = payload && Array.isArray(payload.stationboard) ? payload.stationboard : [];
     return list.slice(0, 12).map(it => {
-      const depIso = it.stop && it.stop.departure;
-      const plat = it.stop && it.stop.platform ? ` · Pl ${it.stop.platform}` : '';
+      const planned = it.stop && it.stop.departure;
+      const delayMin = Math.max(0, Number(it.stop && it.stop.delay) || 0);
+      const depIso = (it.stop && it.stop.prognosis && it.stop.prognosis.departure)
+        || (planned && delayMin ? new Date(new Date(planned).getTime() + delayMin * 60000) : planned);
+      const platform = it.stop && ((it.stop.prognosis && it.stop.prognosis.platform) || it.stop.platform);
+      const plat = platform ? ` · Pl ${platform}` : '';
       const lineStr = [it.category, it.number].filter(Boolean).join(' ').trim() || it.name || '—';
       return {
         time: formatTimeInTz(depIso, tz),
         line: lineStr.slice(0, 10),
         headsign: `${it.to || '—'}${plat}`,
         mode: mapOpendataMode(it.category),
+        delayMin,
         status: 'LIVE'
       };
     });
@@ -200,11 +205,13 @@
         : [];
     return calls.slice(0, 12).map(c => {
       const lineObj = c.serviceJourney && c.serviceJourney.line;
+      const delay = Math.round((new Date(c.expectedDepartureTime) - new Date(c.aimedDepartureTime)) / 60000);
       return {
         time: formatTimeInTz(c.expectedDepartureTime, tz),
         line: String((lineObj && lineObj.publicCode) || '—').slice(0, 10),
         headsign: String((c.destinationDisplay && c.destinationDisplay.frontText) || '—'),
         mode: mapEnturMode(lineObj && lineObj.transportMode),
+        delayMin: delay > 0 ? delay : 0,
         status: 'LIVE'
       };
     });
@@ -215,6 +222,36 @@
     return String(str || '').normalize('NFKD').replace(/\p{Diacritic}/gu, '').replace(/ß/g, 'ss').toLowerCase().trim();
   }
 
+  // Search text: no accents or punctuation, "Hauptbahnhof" equals "Hbf"
+  function searchText(value) {
+    return String(value || '').normalize('NFKD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+      .replace(/ß/g, 'ss').replace(/ø/g, 'o').replace(/æ/g, 'ae').replace(/ł/g, 'l').replace(/['’]/g, '')
+      .replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/hauptbahnhof/g, 'hbf').trim();
+  }
+
+  // Spelled-out umlauts: "Köln" -> "Koeln"
+  function expandUmlauts(value) {
+    return String(value || '').normalize('NFC')
+      .replace(/[äæÄÆ]/g, 'ae').replace(/[öøÖØ]/g, 'oe').replace(/[üÜ]/g, 'ue').replace(/[åÅ]/g, 'aa');
+  }
+
+  const CITY_ALIASES = {
+    munich: 'munchen', cologne: 'koln', nuremberg: 'nurnberg', vienna: 'wien', geneva: 'geneve', genf: 'geneve',
+    rome: 'roma', rom: 'roma', milan: 'milano', mailand: 'milano', venice: 'venezia', venedig: 'venezia',
+    florence: 'firenze', florenz: 'firenze', naples: 'napoli', neapel: 'napoli', turin: 'torino',
+    prague: 'praha', prag: 'praha', warsaw: 'warszawa', warschau: 'warszawa', brussels: 'bruxelles', brussel: 'bruxelles',
+    antwerp: 'antwerpen', copenhagen: 'kobenhavn', kopenhagen: 'kobenhavn', gothenburg: 'goteborg',
+    lisbon: 'lisboa', lissabon: 'lisboa', seville: 'sevilla', cracow: 'krakow', krakau: 'krakow'
+  };
+
+  /** True when every word of the query starts a word of the text, whatever the spelling variant. */
+  function matchesWords(text, query) {
+    const tokens = searchText(query).split(' ').filter(Boolean);
+    if (!tokens.length) return false;
+    const words = `${searchText(text)} ${searchText(expandUmlauts(text))}`.split(' ');
+    return tokens.every((t) => words.some((w) => w.startsWith(t) || (Object.hasOwn(CITY_ALIASES, t) && w.startsWith(CITY_ALIASES[t]))));
+  }
+
   function filterStops(stops, { query = '', country = '', modes = MODES } = {}) {
     const q = foldText(query);
     const modeSet = new Set(modes);
@@ -223,10 +260,16 @@
       if (!(s.modes || []).some(m => modeSet.has(m))) return false;
       if (q) {
         const hay = foldText(`${s.name} ${s.city} ${s.country} ${s.id}`);
-        if (!hay.includes(q)) return false;
+        if (!hay.includes(q) && !matchesWords(`${s.name} ${s.city}`, query)) return false;
       }
       return true;
     });
+  }
+
+  // Enter in the search field: a name or city that starts with the query wins over a mere mention
+  function bestMatch(stops, query) {
+    const q = searchText(query);
+    return stops.find(s => searchText(s.name).startsWith(q)) || stops.find(s => searchText(s.city).startsWith(q)) || stops[0];
   }
 
   function filterFeeds(feeds, { query = '', country = '', format = '', license = '', realtimeOnly = false } = {}) {
@@ -291,7 +334,7 @@
       }
       if (stop.entur) {
         const safeId = String(stop.entur).replace(/[^A-Za-z0-9:_-]/g, '');
-        const query = `{ stopPlace(id:"${safeId}") { estimatedCalls(numberOfDepartures:12){ expectedDepartureTime destinationDisplay{frontText} serviceJourney{line{publicCode transportMode}} } } }`;
+        const query = `{ stopPlace(id:"${safeId}") { estimatedCalls(numberOfDepartures:12){ aimedDepartureTime expectedDepartureTime destinationDisplay{frontText} serviceJourney{line{publicCode transportMode}} } } }`;
         const res = await fetchImpl('https://api.entur.io/journey-planner/v3/graphql', {
           method: 'POST',
           headers: {
@@ -346,7 +389,9 @@
     selectedId: null,
     activeModes: new Set(MODES),
     vb: { x: 0, y: 0, w: WORLD_W, h: WORLD_H },
-    reqSeq: 0
+    reqSeq: 0,
+    boardKey: '',
+    updatedAt: 0
   };
 
   function el(tag, attrs = {}, children = []) {
@@ -704,6 +749,11 @@
     const nowStr = formatTimeInTz(new Date(), stop.tz);
     $('tz').textContent = `Local time (${stop.tz || 'UTC'}): ${nowStr}${stop.uic ? ` · UIC ${stop.uic}` : ''}${stop.entur ? ` · ${stop.entur}` : ''}`;
 
+    // An unchanged board stays put instead of flipping again
+    const key = JSON.stringify([stop.id, isLive, rows]);
+    if (key === state.boardKey) return;
+    state.boardKey = key;
+
     const board = $('board');
     board.innerHTML = '';
     board.append(
@@ -721,16 +771,23 @@
       return;
     }
 
+    const maxChars = matchMedia('(max-width: 640px)').matches ? 17 : 21;
     rows.forEach((r, i) => {
       const base = i * 25;
-      const head = r.headsign.length > 21 ? r.headsign.slice(0, 20) + '…' : r.headsign;
-      const status = r.status === 'LIVE' ? 'LIVE' : 'SAMPLE';
+      // Shorten the destination, never the platform behind it
+      const [, dest, , platNo] = /^(.*?)( · Pl (.+))?$/.exec(r.headsign);
+      const plat = platNo ? ` Pl${platNo}` : '';
+      const room = Math.max(8, maxChars - plat.length);
+      const head = (dest.length > room ? dest.slice(0, room - 1) + '…' : dest) + plat;
+      const late = r.delayMin > 0;
+      const status = r.status !== 'LIVE' ? 'SAMPLE' : late ? `+${r.delayMin} MIN`.slice(0, 7) : 'LIVE';
+      const time = late ? `${r.time}, ${r.delayMin} min late` : r.time;
       const row = el('div', { class: 'row', role: 'row' }, [
-        boardCell('time', r.time, r.time, '', base),
+        boardCell('time', time, r.time, late ? 'late' : '', base),
         boardCell('line', r.line, r.line.slice(0, 7), 'cy', base + 20),
         boardCell('headsign', r.headsign, head, 'wh', base + 40),
         boardCell('mode', r.mode, r.mode.slice(0, 5), 'em', base + 60),
-        boardCell('status', status, status, status === 'LIVE' ? 'status-live' : '', base + 80)
+        boardCell('status', status, status, late ? 'late' : status === 'LIVE' ? 'status-live' : '', base + 80)
       ]);
       board.append(row);
     });
@@ -790,11 +847,16 @@
     renderInspector(stop);
     renderSnippets(stop);
 
+    await loadBoard(stop, true);
+  }
+
+  async function loadBoard(stop, first) {
     const seq = ++state.reqSeq;
+    state.updatedAt = Date.now();
     const sched = computeScheduledDepartures(stop, state.data.lines, new Date(), 12);
 
     if (stop.uic || stop.entur) {
-      renderBoard(stop, sched, 'CHECKING LIVE…', false);
+      if (first) renderBoard(stop, sched, 'CHECKING LIVE…', false);
       const live = await fetchLiveDepartures(stop);
       if (seq !== state.reqSeq) return;
       if (live) {
@@ -803,6 +865,13 @@
       }
     }
     renderBoard(stop, sched, stop.uic || stop.entur ? 'SAMPLE (LIVE UNAVAILABLE)' : 'SAMPLE SCHEDULE', false);
+  }
+
+  // Keep the board current while someone is looking at it
+  function refreshBoard() {
+    if (document.hidden || $('p-radar').hidden || Date.now() - state.updatedAt < 60000) return;
+    const stop = state.data && state.data.stops.find(s => s.id === state.selectedId);
+    if (stop) loadBoard(stop, false);
   }
 
   function applyStopFilters() {
@@ -925,6 +994,9 @@
       fm.append(el('label', {}, [cb, sw, m]));
     }
     $('q').addEventListener('input', applyStopFilters);
+    $('q').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && state.filteredStops.length) selectStop(bestMatch(state.filteredStops, e.target.value).id);
+    });
     $('fc').addEventListener('change', applyStopFilters);
 
     const feeds = state.data.feeds || [];
@@ -968,6 +1040,8 @@
       const preferred = data.stops.find(s => s.uic) || data.stops[0];
       selectStop(preferred.id);
     }
+    setInterval(refreshBoard, 5000);
+    document.addEventListener('visibilitychange', refreshBoard);
   }
 
   if (document.readyState === 'loading') {

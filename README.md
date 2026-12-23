@@ -105,11 +105,11 @@ print(list_feeds(country="NO", realtime_only=True))
 
 ## Interactive Split-Flap Radar UI (`docs/`)
 
-Static GitHub Pages application (`docs/index.html`) featuring a Dark-Instrument `#07090E` world hub radar, split-flap departure board (live `transport.opendata.ch` & `api.entur.io` with automatic offline schedule fallback), filterable feed directory, and copyable CLI/`curl`/MCP/Python snippets with zero external CDNs. The base map (`docs/world.js`) is derived from [Natural Earth](https://www.naturalearthdata.com/) 1:50m data (public domain). Drag pans the map, Ctrl/Cmd + wheel, pinch, the buttons or `+`/`-` zoom it.
+Static GitHub Pages application (`docs/index.html`) featuring a Dark-Instrument `#07090E` world hub radar, split-flap departure board (live `transport.opendata.ch` & `api.entur.io` with automatic offline schedule fallback), filterable feed directory, and copyable CLI/`curl`/MCP/Python snippets with zero external CDNs. The base map (`docs/world.js`) is derived from [Natural Earth](https://www.naturalearthdata.com/) 1:50m data (public domain). The live board refreshes every minute while visible and shows reported delays. Search accepts `Koeln`, `Munich` or `Frankfurt Hbf` as well as the official spelling, in the CLI, API, MCP and Python client too. Drag pans the map, Ctrl/Cmd + wheel, pinch, the buttons or `+`/`-` zoom it.
 
 ## Data Sources & Attribution
 
-See [data/SOURCES.json](data/SOURCES.json) for full upstream licensing and attribution details. Bundled timetable patterns in `data/seed.json` are illustrative offline samples; use `--live` or import an official GTFS feed via `importGtfsDirectory()` for authoritative schedules.
+See [data/SOURCES.json](data/SOURCES.json) for full upstream licensing and attribution details. The world station catalog (`data/stations-world.json.gz`) contains station data from [Trainline EU Open Stations](https://github.com/trainline-eu/stations) and stays under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) as a database; it also draws on [iRail stations](https://github.com/iRail/stations) (CC0), Amtraker and the MBTA V3 API. Bundled timetable patterns in `data/seed.json` are illustrative offline samples; use `--live` or import an official GTFS feed via `importGtfsDirectory()` for authoritative schedules.
 
 ## Testing
 
