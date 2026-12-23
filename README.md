@@ -98,7 +98,7 @@ print(list_feeds(country="NO", realtime_only=True))
 
 ## Interactive Split-Flap Radar UI (`docs/`)
 
-Static GitHub Pages application (`docs/index.html`) featuring a Dark-Instrument `#07090E` world hub radar, split-flap departure board (live `transport.opendata.ch` & `api.entur.io` with automatic offline schedule fallback), filterable feed directory, and copyable `npx`/`curl`/MCP/Python snippets with zero external CDNs. The base map (`docs/world.js`) is derived from [Natural Earth](https://www.naturalearthdata.com/) 1:50m data (public domain). Drag pans the map, Ctrl/Cmd + wheel, pinch, the buttons or `+`/`-` zoom it.
+Static GitHub Pages application (`docs/index.html`) featuring a Dark-Instrument `#07090E` world hub radar, split-flap departure board (live `transport.opendata.ch` & `api.entur.io` with automatic offline schedule fallback), filterable feed directory, and copyable CLI/`curl`/MCP/Python snippets with zero external CDNs. The base map (`docs/world.js`) is derived from [Natural Earth](https://www.naturalearthdata.com/) 1:50m data (public domain). Drag pans the map, Ctrl/Cmd + wheel, pinch, the buttons or `+`/`-` zoom it.
 
 ## Data Sources & Attribution
 

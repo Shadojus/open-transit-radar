@@ -865,8 +865,8 @@
     const lng = stop ? stop.lng.toFixed(4) : '13.405';
     const items = [
       {
-        title: 'CLI (npx)',
-        code: `npx @shadojus/open-transit-radar near ${lat} ${lng}`
+        title: 'CLI (Node 22.5+)',
+        code: `git clone https://github.com/Shadojus/open-transit-radar.git\ncd open-transit-radar\nnode src/cli.mjs near ${lat} ${lng}`
       },
       {
         title: 'REST API (curl)',
@@ -874,7 +874,7 @@
       },
       {
         title: 'MCP Server Config (JSON)',
-        code: JSON.stringify({ command: 'npx', args: ['-y', '@shadojus/open-transit-radar', '--mcp'] }, null, 2)
+        code: JSON.stringify({ command: 'node', args: ['/path/to/open-transit-radar/src/cli.mjs', '--mcp'] }, null, 2)
       },
       {
         title: 'Python SDK',
