@@ -10,34 +10,6 @@
     ferry: '#60a5fa'
   };
 
-  // Simplified equirectangular continent outlines (720x360: x=(lng+180)*2, y=(90-lat)*2)
-  const LAND_PATHS = [
-    // North America
-    'M48 48 L120 42 L196 46 L236 62 L248 84 L216 106 L202 128 L178 140 L166 158 L148 152 L132 134 L112 124 L98 102 L72 86 L46 66 Z',
-    // Greenland
-    'M256 20 L306 16 L316 42 L286 58 L258 46 Z',
-    // South America
-    'M202 158 L234 156 L264 176 L288 198 L272 240 L246 278 L226 294 L214 272 L212 228 L196 192 Z',
-    // Europe
-    'M338 56 L378 44 L424 48 L434 74 L414 96 L388 102 L366 96 L342 98 L334 80 Z',
-    // UK & Ireland
-    'M342 66 L354 66 L356 80 L342 82 Z',
-    // Africa
-    'M332 108 L384 106 L422 122 L448 154 L444 196 L424 236 L398 252 L378 228 L368 184 L334 160 L324 134 Z',
-    // Madagascar
-    'M452 206 L460 206 L456 232 L448 230 Z',
-    // Asia
-    'M424 48 L520 38 L628 48 L674 62 L660 88 L624 102 L612 130 L578 154 L548 166 L520 148 L494 166 L468 134 L434 114 L422 92 Z',
-    // Japan
-    'M636 86 L650 84 L646 112 L630 116 Z',
-    // Maritime SE Asia
-    'M568 176 L614 182 L616 196 L566 192 Z',
-    // Australia
-    'M584 206 L646 204 L668 230 L654 260 L610 256 L582 234 Z',
-    // New Zealand
-    'M686 248 L700 244 L694 274 L680 272 Z'
-  ];
-
   // Fallback fixture matching open-transit-radar/seed@1 if transit.json is not yet present
   const FIXTURE = {
     schema: 'open-transit-radar/seed@1',
@@ -238,14 +210,19 @@
     });
   }
 
+  // Diacritic-insensitive: "zurich" finds "Zürich HB"
+  function foldText(str) {
+    return String(str || '').normalize('NFKD').replace(/\p{Diacritic}/gu, '').replace(/ß/g, 'ss').toLowerCase().trim();
+  }
+
   function filterStops(stops, { query = '', country = '', modes = MODES } = {}) {
-    const q = query.trim().toLowerCase();
+    const q = foldText(query);
     const modeSet = new Set(modes);
     return stops.filter(s => {
       if (country && s.country !== country) return false;
-      if (modeSet.size > 0 && !(s.modes || []).some(m => modeSet.has(m))) return false;
+      if (!(s.modes || []).some(m => modeSet.has(m))) return false;
       if (q) {
-        const hay = `${s.name} ${s.city} ${s.country} ${s.id}`.toLowerCase();
+        const hay = foldText(`${s.name} ${s.city} ${s.country} ${s.id}`);
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -253,18 +230,41 @@
   }
 
   function filterFeeds(feeds, { query = '', country = '', format = '', license = '', realtimeOnly = false } = {}) {
-    const q = query.trim().toLowerCase();
+    const q = foldText(query);
     return feeds.filter(f => {
       if (country && f.country !== country) return false;
       if (format && f.format !== format) return false;
       if (license && f.license !== license) return false;
       if (realtimeOnly && !f.realtime) return false;
       if (q) {
-        const hay = `${f.name} ${f.provider} ${f.country} ${f.format} ${f.license}`.toLowerCase();
+        const hay = foldText(`${f.name} ${f.provider} ${f.country} ${f.format} ${f.license}`);
         if (!hay.includes(q)) return false;
       }
       return true;
     });
+  }
+
+  // --- Map camera (pure): 720x360 world, view box {x, y, w, h} ---
+  const WORLD_W = 720;
+  const WORLD_H = 360;
+  const MIN_VIEW_W = 18;
+
+  function clampView({ x, y, w }) {
+    const nw = Math.min(WORLD_W, Math.max(MIN_VIEW_W, w));
+    const nh = nw / 2;
+    return {
+      x: Math.min(WORLD_W - nw, Math.max(0, x)),
+      y: Math.min(WORLD_H - nh, Math.max(0, y)),
+      w: nw,
+      h: nh
+    };
+  }
+
+  // Zoom so that the world point (cx, cy) keeps its place on screen
+  function zoomView(vb, factor, cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2) {
+    const w = Math.min(WORLD_W, Math.max(MIN_VIEW_W, vb.w * factor));
+    const k = w / vb.w;
+    return clampView({ x: cx - (cx - vb.x) * k, y: cy - (cy - vb.y) * k, w });
   }
 
   function isSafeHttpUrl(url) {
@@ -328,6 +328,8 @@
       filterStops,
       filterFeeds,
       isSafeHttpUrl,
+      clampView,
+      zoomView,
       fetchLiveDepartures
     };
   }
@@ -343,7 +345,7 @@
     filteredStops: [],
     selectedId: null,
     activeModes: new Set(MODES),
-    vb: { x: 0, y: 0, w: 720, h: 360 },
+    vb: { x: 0, y: 0, w: WORLD_W, h: WORLD_H },
     reqSeq: 0
   };
 
@@ -403,53 +405,160 @@
 
   function applyViewBox() {
     const { x, y, w, h } = state.vb;
-    $('map').setAttribute('viewBox', `${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
+    $('map').setAttribute('viewBox', `${x.toFixed(3)} ${y.toFixed(3)} ${w.toFixed(3)} ${h.toFixed(3)}`);
+    sizeDots();
   }
 
-  function zoomMap(factor, cx = state.vb.x + state.vb.w / 2, cy = state.vb.y + state.vb.h / 2) {
-    const nw = Math.min(720, Math.max(45, state.vb.w * factor));
-    const nh = nw / 2;
-    const nx = Math.min(720 - nw, Math.max(0, cx - ((cx - state.vb.x) * nw) / state.vb.w));
-    const ny = Math.min(360 - nh, Math.max(0, cy - ((cy - state.vb.y) * nh) / state.vb.h));
-    state.vb = { x: nx, y: ny, w: nw, h: nh };
+  function setView(vb) {
+    state.vb = clampView(vb);
     applyViewBox();
+  }
+
+  let flight = 0;
+  function stopFlight() {
+    if (flight) cancelAnimationFrame(flight);
+    flight = 0;
+  }
+
+  function flyTo(target) {
+    stopFlight();
+    const from = state.vb;
+    const to = clampView(target);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setView(to);
+    const t0 = performance.now();
+    const step = now => {
+      const u = Math.min(1, Math.max(0, (now - t0) / 260));
+      const e = 1 - (1 - u) ** 3;
+      const w = from.w * (to.w / from.w) ** e;
+      // Interpolate the position along the zoom so that the anchor does not drift
+      const k = Math.abs(to.w - from.w) < 1e-6 ? e : (w - from.w) / (to.w - from.w);
+      setView({ x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, w });
+      flight = u < 1 ? requestAnimationFrame(step) : 0;
+    };
+    flight = requestAnimationFrame(step);
+  }
+
+  function selectedPoint() {
+    const stop = state.data && state.data.stops.find(s => s.id === state.selectedId);
+    return stop ? proj(stop.lat, stop.lng) : null;
+  }
+
+  function inView(p, margin = 0) {
+    const { x, y, w, h } = state.vb;
+    return p.x >= x + w * margin && p.x <= x + w * (1 - margin) && p.y >= y + h * margin && p.y <= y + h * (1 - margin);
+  }
+
+  // Buttons and keys zoom on the selected stop while it is visible, otherwise on the centre
+  function zoomStep(factor) {
+    const p = selectedPoint();
+    flyTo(p && inView(p) ? zoomView(state.vb, factor, p.x, p.y) : zoomView(state.vb, factor));
+  }
+
+  function resetView() {
+    flyTo({ x: 0, y: 0, w: WORLD_W });
   }
 
   function setupMapInteraction() {
     const svg = $('map');
-    $('zi').addEventListener('click', () => zoomMap(0.65));
-    $('zo').addEventListener('click', () => zoomMap(1 / 0.65));
-    $('zr').addEventListener('click', () => {
-      state.vb = { x: 0, y: 0, w: 720, h: 360 };
-      applyViewBox();
-    });
+    $('zi').addEventListener('click', () => zoomStep(0.5));
+    $('zo').addEventListener('click', () => zoomStep(2));
+    $('zr').addEventListener('click', resetView);
 
+    const toWorld = (clientX, clientY) => {
+      const r = svg.getBoundingClientRect();
+      return {
+        x: state.vb.x + ((clientX - r.left) / r.width) * state.vb.w,
+        y: state.vb.y + ((clientY - r.top) / r.height) * state.vb.h
+      };
+    };
+
+    // The plain wheel scrolls the page; Ctrl/Cmd + wheel (and trackpad pinch) zooms the map
+    let hintTimer = 0;
+    const showGestureHint = () => {
+      $('gesture').classList.add('on');
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => $('gesture').classList.remove('on'), 1100);
+    };
     svg.addEventListener('wheel', e => {
+      if (!e.ctrlKey && !e.metaKey) {
+        showGestureHint();
+        return;
+      }
       e.preventDefault();
-      const rect = svg.getBoundingClientRect();
-      const cx = state.vb.x + ((e.clientX - rect.left) / rect.width) * state.vb.w;
-      const cy = state.vb.y + ((e.clientY - rect.top) / rect.height) * state.vb.h;
-      zoomMap(e.deltaY > 0 ? 1.25 : 0.8, cx, cy);
+      stopFlight();
+      const p = toWorld(e.clientX, e.clientY);
+      const delta = Math.max(-120, Math.min(120, e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY));
+      setView(zoomView(state.vb, Math.exp(delta * 0.004), p.x, p.y));
     }, { passive: false });
 
-    let drag = null;
+    // One finger up/down scrolls the page (touch-action: pan-y); two fingers belong to the map
+    svg.addEventListener('touchmove', e => {
+      if (e.touches.length > 1 && e.cancelable) e.preventDefault();
+    }, { passive: false });
+
+    const pointers = new Map();
+    let moved = false;
+    const gesture = () => {
+      const pts = [...pointers.values()];
+      const x = pts.reduce((a, p) => a + p.x, 0) / pts.length;
+      const y = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+      const dist = pts.length > 1 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : 0;
+      return { x, y, dist };
+    };
+
     svg.addEventListener('pointerdown', e => {
-      if (e.target.tagName === 'circle') return;
-      drag = { x: e.clientX, y: e.clientY, vx: state.vb.x, vy: state.vb.y };
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      stopFlight();
+      if (!pointers.size) moved = false;
+      else moved = true;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
       svg.setPointerCapture(e.pointerId);
     });
     svg.addEventListener('pointermove', e => {
-      if (!drag) return;
-      const rect = svg.getBoundingClientRect();
-      const dx = ((e.clientX - drag.x) / rect.width) * state.vb.w;
-      const dy = ((e.clientY - drag.y) / rect.height) * state.vb.h;
-      state.vb.x = Math.min(720 - state.vb.w, Math.max(0, drag.vx - dx));
-      state.vb.y = Math.min(360 - state.vb.h, Math.max(0, drag.vy - dy));
-      applyViewBox();
+      const p = pointers.get(e.pointerId);
+      if (!p) {
+        svg.classList.toggle('over', Boolean(nearestDot(e.clientX, e.clientY, 10)));
+        return;
+      }
+      if (!moved && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < 5) return;
+      moved = true;
+      svg.classList.add('dragging');
+      const a = gesture();
+      p.x = e.clientX;
+      p.y = e.clientY;
+      const b = gesture();
+      const r = svg.getBoundingClientRect();
+      const k = state.vb.w / r.width;
+      let vb = { ...state.vb, x: state.vb.x - (b.x - a.x) * k, y: state.vb.y - (b.y - a.y) * k };
+      if (a.dist > 8 && b.dist > 8) {
+        vb = zoomView(vb, a.dist / b.dist, vb.x + (b.x - r.left) * k, vb.y + (b.y - r.top) * k);
+      }
+      setView(vb);
     });
-    const endDrag = () => { drag = null; };
-    svg.addEventListener('pointerup', endDrag);
-    svg.addEventListener('pointercancel', endDrag);
+    const release = e => {
+      if (!pointers.delete(e.pointerId)) return;
+      if (pointers.size) return;
+      svg.classList.remove('dragging');
+      if (e.type !== 'pointerup' || moved) return;
+      const id = nearestDot(e.clientX, e.clientY, e.pointerType === 'mouse' ? 10 : 22);
+      if (id) selectStop(id);
+    };
+    svg.addEventListener('pointerup', release);
+    svg.addEventListener('pointercancel', release);
+
+    svg.addEventListener('keydown', e => {
+      const { x, y, w, h } = state.vb;
+      const pan = { ArrowLeft: [-0.2, 0], ArrowRight: [0.2, 0], ArrowUp: [0, -0.2], ArrowDown: [0, 0.2] }[e.key];
+      if (pan) flyTo({ x: x + pan[0] * w, y: y + pan[1] * h, w });
+      else if (e.key === '+' || e.key === '=') zoomStep(0.5);
+      else if (e.key === '-') zoomStep(2);
+      else if (e.key === '0') resetView();
+      else return;
+      e.preventDefault();
+    });
+
+    if (typeof ResizeObserver === 'function') new ResizeObserver(sizeDots).observe(svg);
+    else window.addEventListener('resize', sizeDots);
   }
 
   function renderMapBase() {
@@ -458,18 +567,18 @@
     const gGrat = svgEl('g', { class: 'grat' });
     for (let lng = -150; lng <= 150; lng += 30) {
       const x = (lng + 180) * 2;
-      gGrat.append(svgEl('line', { x1: x, y1: 0, x2: x, y2: 360 }));
+      gGrat.append(svgEl('line', { x1: x, y1: 0, x2: x, y2: WORLD_H }));
     }
     for (let lat = -60; lat <= 60; lat += 30) {
       const y = (90 - lat) * 2;
-      gGrat.append(svgEl('line', { x1: 0, y1: y, x2: 720, y2: y }));
+      gGrat.append(svgEl('line', { x1: 0, y1: y, x2: WORLD_W, y2: y }));
     }
     svg.append(gGrat);
 
-    const gLand = svgEl('g', { class: 'land' });
-    for (const d of LAND_PATHS) gLand.append(svgEl('path', { d }));
-    svg.append(gLand);
-
+    const world = window.OTR_WORLD;
+    if (world) {
+      svg.append(svgEl('path', { class: 'land', d: world.land }), svgEl('path', { class: 'borders', d: world.borders }));
+    }
     svg.append(svgEl('g', { id: 'map-dots' }));
     applyViewBox();
   }
@@ -481,28 +590,68 @@
     return (stop.modes && stop.modes[0]) || 'rail';
   }
 
+  // Dots keep a constant size on screen, whatever the zoom level or map width
+  function sizeDots() {
+    const g = $('map-dots');
+    if (!g) return;
+    const width = $('map').getBoundingClientRect().width || WORLD_W;
+    const px = state.vb.w / width;
+    const zoomIn = Math.log2(WORLD_W / state.vb.w);
+    const base = (width < 520 ? 2.4 : 3.4) + Math.min(2.2, zoomIn * 0.5);
+    for (const c of g.children) {
+      c.setAttribute('r', ((c.classList.contains('sel') ? base + 2 : base) * px).toFixed(4));
+    }
+  }
+
+  function nearestDot(clientX, clientY, maxPx) {
+    const r = $('map').getBoundingClientRect();
+    if (!r.width) return null;
+    const k = r.width / state.vb.w;
+    let best = null;
+    let bestD = maxPx;
+    for (const s of state.filteredStops) {
+      const p = proj(s.lat, s.lng);
+      const d = Math.hypot(r.left + (p.x - state.vb.x) * k - clientX, r.top + (p.y - state.vb.y) * k - clientY);
+      if (d < bestD) {
+        bestD = d;
+        best = s.id;
+      }
+    }
+    return best;
+  }
+
   function renderMapDots() {
     const g = $('map-dots');
     if (!g) return;
     g.innerHTML = '';
-    const r = Math.max(1.8, Math.min(4.2, 3.4 * Math.sqrt(state.vb.w / 720)));
     for (const s of state.filteredStops) {
       const { x, y } = proj(s.lat, s.lng);
-      const isSel = s.id === state.selectedId;
-      const mode = primaryMode(s);
       const c = svgEl('circle', {
-        cx: x.toFixed(2),
-        cy: y.toFixed(2),
-        r: isSel ? (r * 1.45).toFixed(2) : r.toFixed(2),
-        fill: MODE_COLORS[mode] || '#FFB000',
-        class: isSel ? 's sel' : 's',
+        cx: x.toFixed(3),
+        cy: y.toFixed(3),
+        fill: MODE_COLORS[primaryMode(s)] || '#FFB000',
+        class: 's',
         'data-id': s.id
       });
       const t = svgEl('title');
       t.textContent = `${s.name} (${s.city}, ${s.country}) [${(s.modes || []).join(', ')}]`;
       c.append(t);
-      c.addEventListener('click', () => selectStop(s.id));
       g.append(c);
+    }
+    markSelection();
+  }
+
+  // Marks the selection in place, so the list keeps its scroll position and keyboard focus
+  function markSelection() {
+    const g = $('map-dots');
+    for (const c of [...g.children]) {
+      const isSel = c.getAttribute('data-id') === state.selectedId;
+      c.classList.toggle('sel', isSel);
+      if (isSel) g.append(c);
+    }
+    sizeDots();
+    for (const b of $('list').querySelectorAll('button')) {
+      b.setAttribute('aria-current', String(b.dataset.id === state.selectedId));
     }
   }
 
@@ -513,6 +662,7 @@
     for (const s of state.filteredStops) {
       const btn = el('button', {
         type: 'button',
+        'data-id': s.id,
         'aria-current': s.id === state.selectedId ? 'true' : 'false',
         onclick: () => selectStop(s.id)
       }, [
@@ -529,7 +679,7 @@
   }
 
   function makeSplitWord(text, cls = '', staggerBase = 0) {
-    const wrap = el('span', { class: `word ${cls}`.trim() });
+    const wrap = el('span', { class: `word ${cls}`.trim(), 'aria-hidden': 'true' });
     const chars = Array.from(String(text || '').toUpperCase());
     chars.forEach((ch, idx) => {
       const span = el('span', { class: 'ch flip', text: ch === ' ' ? '\u00A0' : ch });
@@ -537,6 +687,13 @@
       wrap.append(span);
     });
     return wrap;
+  }
+
+  function boardCell(name, text, shown, cls, stagger) {
+    return el('span', { role: 'cell', class: `c-${name}`, title: text }, [
+      el('span', { class: 'vh', text }),
+      makeSplitWord(shown, cls, stagger)
+    ]);
   }
 
   function renderBoard(stop, rows, sourceLabel, isLive) {
@@ -551,11 +708,11 @@
     board.innerHTML = '';
     board.append(
       el('div', { class: 'row hd', role: 'row' }, [
-        el('span', { role: 'columnheader', text: 'Time' }),
-        el('span', { role: 'columnheader', text: 'Line' }),
-        el('span', { role: 'columnheader', text: 'Headsign' }),
-        el('span', { role: 'columnheader', text: 'Mode' }),
-        el('span', { role: 'columnheader', text: 'Status' })
+        el('span', { role: 'columnheader', class: 'c-time', text: 'Time' }),
+        el('span', { role: 'columnheader', class: 'c-line', text: 'Line' }),
+        el('span', { role: 'columnheader', class: 'c-headsign', text: 'Headsign' }),
+        el('span', { role: 'columnheader', class: 'c-mode', text: 'Mode' }),
+        el('span', { role: 'columnheader', class: 'c-status', text: 'Status' })
       ])
     );
 
@@ -566,15 +723,14 @@
 
     rows.forEach((r, i) => {
       const base = i * 25;
-      const head = r.headsign.length > 26 ? r.headsign.slice(0, 25) + '…' : r.headsign;
+      const head = r.headsign.length > 21 ? r.headsign.slice(0, 20) + '…' : r.headsign;
+      const status = r.status === 'LIVE' ? 'LIVE' : 'SAMPLE';
       const row = el('div', { class: 'row', role: 'row' }, [
-        el('span', { role: 'cell' }, [makeSplitWord(r.time, '', base)]),
-        el('span', { role: 'cell' }, [makeSplitWord(r.line.slice(0, 7), 'cy', base + 20)]),
-        el('span', { role: 'cell' }, [makeSplitWord(head, 'wh', base + 40)]),
-        el('span', { role: 'cell' }, [makeSplitWord(r.mode.slice(0, 5), 'em', base + 60)]),
-        el('span', { role: 'cell' }, [
-          makeSplitWord(r.status, r.status === 'LIVE' ? 'status-live' : '', base + 80)
-        ])
+        boardCell('time', r.time, r.time, '', base),
+        boardCell('line', r.line, r.line.slice(0, 7), 'cy', base + 20),
+        boardCell('headsign', r.headsign, head, 'wh', base + 40),
+        boardCell('mode', r.mode, r.mode.slice(0, 5), 'em', base + 60),
+        boardCell('status', status, status, status === 'LIVE' ? 'status-live' : '', base + 80)
       ]);
       board.append(row);
     });
@@ -625,8 +781,12 @@
     const stop = state.data.stops.find(s => s.id === id);
     if (!stop) return;
     state.selectedId = id;
-    renderMapDots();
-    renderStopList();
+    markSelection();
+    const p = proj(stop.lat, stop.lng);
+    if (!inView(p, 0.04)) {
+      const { w, h } = state.vb;
+      flyTo({ x: p.x - w / 2, y: p.y - h / 2, w });
+    }
     renderInspector(stop);
     renderSnippets(stop);
 
@@ -642,7 +802,7 @@
         return;
       }
     }
-    renderBoard(stop, sched, 'SCHEDULE', false);
+    renderBoard(stop, sched, stop.uic || stop.entur ? 'SAMPLE (LIVE UNAVAILABLE)' : 'SAMPLE SCHEDULE', false);
   }
 
   function applyStopFilters() {
@@ -705,8 +865,8 @@
     const lng = stop ? stop.lng.toFixed(4) : '13.405';
     const items = [
       {
-        title: 'CLI (npx)',
-        code: `npx @shadojus/open-transit-radar near ${lat} ${lng}`
+        title: 'CLI (Node 22.5+)',
+        code: `git clone https://github.com/Shadojus/open-transit-radar.git\ncd open-transit-radar\nnode src/cli.mjs near ${lat} ${lng}`
       },
       {
         title: 'REST API (curl)',
@@ -714,7 +874,7 @@
       },
       {
         title: 'MCP Server Config (JSON)',
-        code: JSON.stringify({ command: 'npx', args: ['-y', '@shadojus/open-transit-radar', '--mcp'] }, null, 2)
+        code: JSON.stringify({ command: 'node', args: ['/path/to/open-transit-radar/src/cli.mjs', '--mcp'] }, null, 2)
       },
       {
         title: 'Python SDK',
