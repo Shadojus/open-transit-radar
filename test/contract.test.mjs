@@ -287,19 +287,23 @@ test("GTFS CSV/TSV parser & node:sqlite compiler + query", async () => {
 
     const dbPath = path.join(tmpDir, "gtfs.sqlite");
     const stats = importGtfsDirectory(tmpDir, dbPath);
-    assert.deepEqual(stats.tables, { stops: 2, routes: 1, trips: 2, stop_times: 3, calendar: 1 });
+    assert.deepEqual(stats.tables, { agency: 0, stops: 2, routes: 1, trips: 2, stop_times: 3, calendar: 1, calendar_dates: 0 });
     assert.ok(fs.existsSync(dbPath));
 
+    // 07:00 UTC is 08:00 in Berlin, the stop's timezone
     const res = await departures("ST_BER", {
-      at: "2026-11-28T08:00:00Z",
+      at: "2026-11-28T07:00:00Z",
       sqlitePath: dbPath,
       limit: 5,
     });
     assert.equal(res.source, "gtfs-sqlite");
-    assert.equal(res.count, 2);
+    // Today's two trips and tomorrow's
+    assert.equal(res.count, 4);
     assert.equal(res.departures[0].line, "RE1");
     assert.equal(res.departures[0].headsign, "Magdeburg Hbf");
     assert.equal(res.departures[0].mode, "rail");
+    assert.equal(res.departures[0].scheduled, "2026-11-28T07:16:00.000Z");
+    assert.equal(res.departures[0].scheduledLocal, "08:16");
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

@@ -4,6 +4,10 @@
  * Content-Length framed messages.
  */
 import {
+  VERSION,
+  listWorldFeeds,
+  searchWorldStations,
+  worldStationsNear,
   stopsNear,
   searchStops,
   departures,
@@ -49,14 +53,15 @@ export const MCP_TOOLS = [
   },
   {
     name: "departures",
-    description: "Get upcoming departures for a stop ID (offline schedule or optional live Entur/OpenTransportData CH).",
+    description:
+      "Get upcoming departures for a stop ID from search_stops or stops_near. Without live, or outside Norway and Switzerland, the rows are illustrative samples (source 'schedule'), not the real timetable.",
     inputSchema: {
       type: "object",
       properties: {
         stopId: { type: "string", description: "Stop ID (e.g. 'de-ber-hbf', 'ch-zrh-hb', 'no-osl-s')" },
         at: { type: "string", description: "Optional ISO-8601 reference timestamp" },
         limit: { type: "integer", description: "Max departures (default 15)", default: 15 },
-        live: { type: "boolean", description: "Fetch live departures via allowlisted Entur/CH APIs", default: false },
+        live: { type: "boolean", description: "Fetch live departures (Norway via Entur, Switzerland via transport.opendata.ch)", default: false },
       },
       required: ["stopId"],
     },
@@ -74,6 +79,48 @@ export const MCP_TOOLS = [
     },
   },
   {
+    name: "search_world_feeds",
+    description: "Search the bundled Mobility Database catalog of GTFS and GTFS-RT feeds worldwide by name, provider or place.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Search text (e.g. 'metro', 'Toronto', 'SNCF')" },
+        country: { type: "string", description: "Optional ISO-2 country code" },
+        realtimeOnly: { type: "boolean", description: "Only GTFS-RT feeds", default: false },
+        limit: { type: "integer", description: "Maximum results (default 25, at most 500)", default: 25 },
+      },
+    },
+  },
+  {
+    name: "search_world_stations",
+    description:
+      "Search the station gazetteer (Europe, USA, Canada) by name, city, UIC or Amtrak code. These stations have coordinates but no departures.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Search text (e.g. 'Praha', 'Milano Centrale', 'ABQ')" },
+        country: { type: "string", description: "Optional ISO-2 country code" },
+        limit: { type: "integer", description: "Maximum results (default 25, at most 200)", default: 25 },
+      },
+      required: ["query"],
+    },
+  },
+  {
+    name: "world_stations_near",
+    description: "Find gazetteer stations within radiusKm of (lat, lng), nearest first.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        lat: { type: "number", description: "Latitude in decimal degrees (-90..90)" },
+        lng: { type: "number", description: "Longitude in decimal degrees (-180..180)" },
+        radiusKm: { type: "number", description: "Search radius in km (default 50)", default: 50 },
+        country: { type: "string", description: "Optional ISO-2 country code" },
+        limit: { type: "integer", description: "Maximum results (default 25, at most 200)", default: 25 },
+      },
+      required: ["lat", "lng"],
+    },
+  },
+  {
     name: "list_sources",
     description: "Return upstream transit data sources, allowlisted live hosts, and attribution licenses.",
     inputSchema: {
@@ -83,7 +130,8 @@ export const MCP_TOOLS = [
   },
 ];
 
-async function executeTool(name, args = {}, { fetchImpl } = {}) {
+async function executeTool(name, rawArgs, { fetchImpl } = {}) {
+  const args = rawArgs && typeof rawArgs === "object" && !Array.isArray(rawArgs) ? rawArgs : {};
   switch (name) {
     case "stops_near": {
       const stops = stopsNear(args.lat, args.lng, {
@@ -120,6 +168,27 @@ async function executeTool(name, args = {}, { fetchImpl } = {}) {
         format: args.format,
       });
       return { count: feeds.length, feeds };
+    }
+    case "search_world_feeds": {
+      const feeds = listWorldFeeds({
+        q: args.query ?? "",
+        country: args.country ?? "",
+        realtimeOnly: Boolean(args.realtimeOnly),
+        limit: args.limit ?? 25,
+      });
+      return { count: feeds.length, feeds };
+    }
+    case "search_world_stations": {
+      const stations = searchWorldStations(args.query ?? "", { country: args.country ?? "", limit: args.limit ?? 25 });
+      return { count: stations.length, stations };
+    }
+    case "world_stations_near": {
+      const stations = worldStationsNear(args.lat, args.lng, {
+        radiusKm: args.radiusKm ?? 50,
+        country: args.country ?? "",
+        limit: args.limit ?? 25,
+      });
+      return { count: stations.length, stations };
     }
     case "list_sources":
       return listSources();
@@ -160,7 +229,7 @@ export async function handleMcpMessage(msg, deps = {}) {
           capabilities: { tools: {} },
           serverInfo: {
             name: "open-transit-radar",
-            version: "1.0.0",
+            version: VERSION,
           },
         },
       };

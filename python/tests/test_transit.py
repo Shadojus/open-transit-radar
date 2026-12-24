@@ -1,6 +1,7 @@
 """Unit tests for shadojus_transit_radar (offline mode, REST client, and CLI)."""
 
 from http.server import BaseHTTPRequestHandler, HTTPServer
+import contextlib
 import io
 import json
 import os
@@ -117,13 +118,16 @@ class TestOfflineSeed(unittest.TestCase):
             "lineId",
             "line",
             "mode",
+            "agency",
             "headsign",
             "scheduled",
             "scheduledLocal",
+            "platform",
             "source",
             "realtime",
         }
-        iso_z_re = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+        # Same form as the Node SDK, with milliseconds
+        iso_z_re = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.000Z$")
         hhmm_re = re.compile(r"^\d{2}:\d{2}$")
 
         timestamps = [d["scheduled"] for d in deps1]
@@ -136,16 +140,42 @@ class TestOfflineSeed(unittest.TestCase):
             self.assertIs(dep["realtime"], False)
             self.assertRegex(dep["scheduled"], iso_z_re)
             self.assertRegex(dep["scheduledLocal"], hhmm_re)
-            self.assertGreaterEqual(dep["scheduled"], fixed_at)
+            self.assertGreaterEqual(dep["scheduled"], "2026-06-01T08:00:00.000Z")
 
     def test_departures_tomorrow_rollover_and_unknown_stop(self) -> None:
         # Late at night, departures should roll into tomorrow's local day
         late_deps = departures("de-ber-hbf", at="2026-06-01T23:55:00Z", limit=5)
         self.assertGreater(len(late_deps), 0)
-        self.assertTrue(all(d["scheduled"] >= "2026-06-01T23:55:00Z" for d in late_deps))
+        self.assertTrue(all(d["scheduled"] >= "2026-06-01T23:55:00.000Z" for d in late_deps))
 
         # Unknown stop returns empty list
         self.assertEqual(departures("nonexistent-stop-id", at="2026-06-01T08:00:00Z"), [])
+
+    def test_departures_of_lines_running_past_midnight(self) -> None:
+        # T13 runs 05:00 to 00:50: it has departures by day and still after midnight
+        by_day = departures("se-sto-tcentralen", at="2026-06-01T08:00:00Z", limit=5)
+        self.assertEqual(len(by_day), 5)
+        after_midnight = departures("se-sto-tcentralen", at="2026-06-01T22:20:00Z", limit=3)
+        self.assertEqual([d["scheduledLocal"] for d in after_midnight], ["00:20", "00:30", "00:40"])
+        self.assertEqual(after_midnight[0]["scheduled"], "2026-06-01T22:20:00.000Z")
+
+    def test_every_hub_has_a_board_and_lookup_by_code(self) -> None:
+        for stop in load_seed()["stops"]:
+            self.assertEqual(len(departures(stop["id"], at="2026-06-03T10:00:00Z", limit=2)), 2, stop["id"])
+        self.assertEqual(departures("8503000", at="2026-06-03T10:00:00Z", limit=1)[0]["stopId"], "ch-zrh-hb")
+        self.assertEqual(search_stops("8503000")[0]["id"], "ch-zrh-hb")
+        self.assertTrue(all("metro" in s["modes"] for s in search_stops("", mode="metro", limit=200)))
+        self.assertEqual([f["format"] for f in list_feeds(country="DE", format="gtfs-rt")], ["GTFS-RT"])
+
+    def test_invalid_input_is_refused_or_defaulted(self) -> None:
+        for lat, lng in ((95, 0), (0, 200), ("abc", 0), (None, 0), (True, 0)):
+            with self.assertRaises(ValueError):
+                stops_near(lat, lng)  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            stops_near(52.5, 13.4, radius_km=-1)
+        # A missing or senseless limit means the default, as in the Node SDK
+        self.assertEqual(len(stops_near(52.5, 13.4, radius_km=20000, limit=-3)), 25)
+        self.assertEqual(len(departures("de-ber-hbf", at="2026-06-01T08:00:00Z", limit=0)), 15)
 
 
 class TestTransitRadarClientAndCLI(unittest.TestCase):
@@ -225,6 +255,12 @@ class TestTransitRadarClientAndCLI(unittest.TestCase):
                             }
                         ],
                     }
+                elif parsed.path == "/v1/world/feeds":
+                    body = {"count": 1, "feeds": [{"id": "mdb-1", "country": "CA", "realtime": True}]}
+                elif parsed.path == "/v1/world/feeds/countries":
+                    body = {"count": 1, "countries": [{"code": "US", "count": 900}]}
+                elif parsed.path in ("/v1/world/stations", "/v1/world/stations/near"):
+                    body = {"count": 1, "stations": [{"id": "tl-17509", "name": "Praha hl.n.", "country": "CZ"}]}
                 elif parsed.path == "/v1/sources":
                     body = {
                         "count": 1,
@@ -307,6 +343,34 @@ class TestTransitRadarClientAndCLI(unittest.TestCase):
         self.assertEqual(len(srcs), 1)
         self.assertEqual(srcs[0]["id"], "seed")
         self.assertEqual(self.recorded_requests[-1][0], "/v1/sources")
+
+    def test_client_board_and_world_catalogs(self) -> None:
+        board = self.client.departure_board("de-ber-hbf", limit=5)
+        self.assertEqual(board["source"], "schedule")
+        self.assertEqual(board["departures"][0]["line"], "ICE 28")
+
+        self.assertEqual(self.client.world_feeds("toronto", country="CA", realtime_only=True, limit=5)[0]["id"], "mdb-1")
+        path, qs = self.recorded_requests[-1]
+        self.assertEqual((path, qs["q"], qs["country"], qs["realtimeOnly"], qs["limit"]), ("/v1/world/feeds", ["toronto"], ["CA"], ["true"], ["5"]))
+        self.assertEqual(self.client.world_feed_countries()[0]["code"], "US")
+        self.assertEqual(self.client.world_stations("Praha hl", limit=3)[0]["country"], "CZ")
+        self.assertEqual(self.client.world_stations_near(50.083, 14.435, radius_km=2)[0]["name"], "Praha hl.n.")
+        path, qs = self.recorded_requests[-1]
+        self.assertEqual((path, qs["lat"], qs["radiusKm"]), ("/v1/world/stations/near", ["50.083"], ["2"]))
+
+    def test_cli_commands_that_need_a_server(self) -> None:
+        for argv in (["sources"], ["world-feeds", "toronto"], ["world-stations", "praha"], ["departures", "no-osl-s", "--live"]):
+            with self.assertRaises(SystemExit), redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                cli_main(argv)
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            self.assertEqual(cli_main(["--server", self.base_url, "world-stations", "praha", "hl"]), 0)
+        self.assertEqual(json.loads(buf.getvalue())[0]["country"], "CZ")
+        self.assertEqual(self.recorded_requests[-1][1]["q"], ["praha hl"])
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            self.assertEqual(cli_main(["search", "frankfurt", "hbf", "--mode", "rail"]), 0)
+        self.assertEqual(json.loads(buf.getvalue())[0]["id"], "de-fra-hbf")
 
     def test_cli_offline_and_server_modes(self) -> None:
         # Offline search

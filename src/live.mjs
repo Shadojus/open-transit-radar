@@ -3,6 +3,7 @@
  * and Swiss public transport stationboard (transport.opendata.ch).
  * Enforces strict HTTPS host allowlist.
  */
+import { formatHm } from "./time.mjs";
 
 export const ALLOWED_LIVE_HOSTS = Object.freeze([
   "api.entur.io",
@@ -44,13 +45,15 @@ export function assertAllowedLiveUrl(rawUrl) {
   return rawUrl instanceof URL ? rawUrl : new URL(String(rawUrl));
 }
 
+/** Maps Entur transport modes and Swiss train categories ("IC", "T", "BAT") to a mode. */
 function normalizeMode(rawMode) {
   const m = String(rawMode || "").toLowerCase();
-  if (m.includes("rail") || m === "ic" || m === "ir" || m === "ec" || m === "ice" || m === "re" || m === "s" || m === "tgv") return "rail";
-  if (m.includes("metro") || m.includes("subway")) return "metro";
-  if (m.includes("tram") || m.includes("light")) return "tram";
-  if (m.includes("water") || m.includes("ferry") || m.includes("bat")) return "ferry";
-  if (m.includes("bus") || m.includes("coach") || m === "b" || m === "nfb") return "bus";
+  if (m === "t" || m === "nft" || m.includes("tram") || m.includes("light")) return "tram";
+  if (m === "m" || m.includes("metro") || m.includes("subway")) return "metro";
+  if (m === "bat" || m === "fae" || m.includes("water") || m.includes("ferry") || m.includes("ship")) return "ferry";
+  if (m === "b" || m === "nfb" || m === "nfo" || m.includes("bus") || m.includes("coach")) return "bus";
+  if (m === "fun" || m.includes("funicular")) return "funicular";
+  if (m === "gb" || m === "pb" || m === "lift" || m.includes("cableway") || m.includes("gondola")) return "gondola";
   return "rail";
 }
 
@@ -88,18 +91,40 @@ export async function readBoundedJson(res) {
   return JSON.parse(Buffer.concat(chunks, total).toString("utf8"));
 }
 
+function shiftHm(hm, minutes) {
+  const [h, m] = hm.split(":").map(Number);
+  return formatHm(h * 60 + m + minutes);
+}
+
 function toUtcIso(rawIso) {
   if (!rawIso) return null;
   const d = new Date(rawIso);
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
 
+/** "HH:MM" as printed in an upstream timestamp, which both upstreams give in station-local time. */
 function toLocalHm(rawIso) {
   if (typeof rawIso === "string") {
     const m = rawIso.match(/T(\d{2}:\d{2})/);
     if (m) return m[1];
   }
   return null;
+}
+
+/** One departure row. Rows without any usable time are dropped rather than given an invented one. */
+function liveRow({ scheduled, expected, scheduledLocal, expectedLocal, delaySec, ...rest }) {
+  const sched = scheduled || expected;
+  if (!sched) return null;
+  const exp = expected || scheduled;
+  const schedLocal = scheduledLocal || expectedLocal || "";
+  return {
+    ...rest,
+    scheduled: sched,
+    expected: exp,
+    scheduledLocal: schedLocal,
+    expectedLocal: expectedLocal || schedLocal,
+    delaySec: Number.isFinite(delaySec) ? delaySec : Math.round((new Date(exp).getTime() - new Date(sched).getTime()) / 1000),
+  };
 }
 
 async function fetchJsonWithTimeout(url, init, fetchImpl, timeoutMs) {
@@ -186,31 +211,26 @@ export async function fetchEnturDepartures(
     throw new Error("Entur response missing estimatedCalls");
   }
 
-  return calls.slice(0, limit).map((call) => {
-    const aimedRaw = call.aimedDepartureTime || call.expectedDepartureTime;
-    const expectedRaw = call.expectedDepartureTime || call.aimedDepartureTime;
-    const scheduled = toUtcIso(aimedRaw);
-    const expected = toUtcIso(expectedRaw);
-    const delaySec =
-      scheduled && expected
-        ? Math.round((new Date(expected).getTime() - new Date(scheduled).getTime()) / 1000)
-        : 0;
-    const lineObj = call.serviceJourney?.line || {};
-    return {
-      stopId,
-      lineId: cleanText(lineObj.id) || cleanText(lineObj.publicCode) || "entur",
-      line: cleanText(lineObj.publicCode) || cleanText(lineObj.id) || "—",
-      mode: normalizeMode(lineObj.transportMode),
-      headsign: cleanText(call.destinationDisplay?.frontText),
-      scheduled: scheduled || expected || new Date().toISOString(),
-      expected: expected || scheduled || new Date().toISOString(),
-      scheduledLocal: toLocalHm(expectedRaw || aimedRaw) || "00:00",
-      delaySec,
-      platform: cleanText(call.quay?.publicCode, 40) || null,
-      source: "entur-graphql",
-      realtime: Boolean(call.realtime),
-    };
-  });
+  return calls
+    .slice(0, limit)
+    .map((call) => {
+      const lineObj = call?.serviceJourney?.line || {};
+      return liveRow({
+        stopId,
+        lineId: cleanText(lineObj.id) || cleanText(lineObj.publicCode) || "entur",
+        line: cleanText(lineObj.publicCode) || cleanText(lineObj.id) || "—",
+        mode: normalizeMode(lineObj.transportMode),
+        headsign: cleanText(call?.destinationDisplay?.frontText),
+        scheduled: toUtcIso(call?.aimedDepartureTime),
+        expected: toUtcIso(call?.expectedDepartureTime),
+        scheduledLocal: toLocalHm(call?.aimedDepartureTime),
+        expectedLocal: toLocalHm(call?.expectedDepartureTime),
+        platform: cleanText(call?.quay?.publicCode, 40) || null,
+        source: "entur-graphql",
+        realtime: Boolean(call?.realtime),
+      });
+    })
+    .filter(Boolean);
 }
 
 /**
@@ -247,35 +267,35 @@ export async function fetchSwissStationboard(
     throw new Error("OpenTransportData/stationboard response missing stationboard array");
   }
 
-  return board.slice(0, limit).map((item) => {
-    const depRaw = item.stop?.departure;
-    const progRaw = item.stop?.prognosis?.departure || depRaw;
-    const scheduled = toUtcIso(depRaw);
-    const expected = toUtcIso(progRaw);
-    const delayMin = typeof item.stop?.delay === "number" ? item.stop.delay : null;
-    const delaySec =
-      delayMin !== null
-        ? delayMin * 60
-        : scheduled && expected
-          ? Math.round((new Date(expected).getTime() - new Date(scheduled).getTime()) / 1000)
-          : 0;
-    const cat = cleanText(item.category);
-    const num = cleanText(item.number);
-    const name = cleanText(item.name);
-    const line = [cat, num].filter(Boolean).join(" ") || name || "—";
-    return {
-      stopId,
-      lineId: name || line,
-      line,
-      mode: normalizeMode(cat),
-      headsign: cleanText(item.to),
-      scheduled: scheduled || expected || new Date().toISOString(),
-      expected: expected || scheduled || new Date().toISOString(),
-      scheduledLocal: toLocalHm(progRaw || depRaw) || "00:00",
-      delaySec,
-      platform: cleanText(item.stop?.prognosis?.platform, 40) || cleanText(item.stop?.platform, 40) || null,
-      source: "opentransportdata-ch",
-      realtime: Boolean(item.stop?.prognosis?.departure || delayMin !== null),
-    };
-  });
+  return board
+    .slice(0, limit)
+    .map((item) => {
+      const depRaw = item?.stop?.departure;
+      const progRaw = item?.stop?.prognosis?.departure;
+      const scheduled = toUtcIso(depRaw);
+      const delayMin = typeof item?.stop?.delay === "number" && Number.isFinite(item.stop.delay) ? item.stop.delay : null;
+      // The API often reports a delay in minutes without a forecast time
+      const shifted = !progRaw && scheduled && delayMin ? new Date(new Date(scheduled).getTime() + delayMin * 60_000) : null;
+      const scheduledLocal = toLocalHm(depRaw);
+      const cat = cleanText(item?.category);
+      const num = cleanText(item?.number);
+      const name = cleanText(item?.name);
+      const line = [cat, num].filter(Boolean).join(" ") || name || "—";
+      return liveRow({
+        stopId,
+        lineId: name || line,
+        line,
+        mode: normalizeMode(cat),
+        headsign: cleanText(item?.to),
+        scheduled,
+        expected: toUtcIso(progRaw) || (shifted ? shifted.toISOString() : null),
+        scheduledLocal,
+        expectedLocal: toLocalHm(progRaw) || (shifted && scheduledLocal ? shiftHm(scheduledLocal, delayMin) : null),
+        delaySec: delayMin !== null ? delayMin * 60 : undefined,
+        platform: cleanText(item?.stop?.prognosis?.platform, 40) || cleanText(item?.stop?.platform, 40) || null,
+        source: "opentransportdata-ch",
+        realtime: Boolean(progRaw || delayMin !== null),
+      });
+    })
+    .filter(Boolean);
 }

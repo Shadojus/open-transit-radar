@@ -2,21 +2,22 @@
   "schema": "open-transit-radar/sources@1",
   "project": "@shadojus/open-transit-radar",
   "license": "MIT",
-  "updatedAt": "2026-11-28T00:00:00Z",
+  "updatedAt": "2026-12-24T00:00:00Z",
   "allowlistedLiveHosts": [
     "api.entur.io",
     "transport.opendata.ch"
   ],
+  "liveCountries": ["CH", "NO"],
   "sources": [
     {
       "id": "mobility-database",
-      "name": "Mobility Database (MobilityData)",
+      "name": "Mobility Database catalog (data/gtfs-feeds-world.json.gz)",
       "region": "Global",
       "license": "CC0-1.0",
       "url": "https://mobilitydatabase.org/",
-      "apiUrl": "https://api.mobilitydatabase.org/v1/gtfs_feeds",
+      "apiUrl": "https://storage.googleapis.com/storage/v1/b/mdb-csv/o/sources.csv?alt=media",
       "formats": ["GTFS", "GTFS-RT", "CATALOG"],
-      "attribution": "MobilityData Mobility Database (CC0-1.0)"
+      "attribution": "MobilityData Mobility Database (CC0-1.0); each listed feed keeps its own licence"
     },
     {
       "id": "delfi-de",
@@ -155,15 +156,6 @@
       "url": "https://amtraker.com/",
       "formats": ["JSON"],
       "attribution": "Station list via Amtraker; unofficial, not affiliated with Amtrak or VIA Rail"
-    },
-    {
-      "id": "mbta-v3",
-      "name": "MBTA V3 API (data/stations-world.json.gz)",
-      "region": "US",
-      "license": "MassDOT Developers License Agreement",
-      "url": "https://www.mbta.com/developers/v3-api",
-      "formats": ["JSON"],
-      "attribution": "Massachusetts Bay Transportation Authority (MBTA)"
     }
   ]
 }

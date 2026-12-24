@@ -1,7 +1,7 @@
 {
   "name": "@shadojus/open-transit-radar",
   "version": "1.0.0",
-  "description": "Zero-dependency Worldwide Public Transit engine: global rail/metro hubs, GTFS CSV/TSV -> node:sqlite compiler, official feed directory, Entur/OpenTransportData live departure adapters, REST OpenAPI 3.1, CLI, and MCP stdio server.",
+  "description": "Zero-dependency public transit toolkit: GTFS -> node:sqlite compiler with timezone-correct departure boards, live departures for Norway and Switzerland, worldwide GTFS/GTFS-RT feed directory, station gazetteer, REST OpenAPI 3.1, CLI, and MCP stdio server.",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -29,14 +29,15 @@
     "data/gtfs-feeds-world.json.gz",
     "data/stations-world.json.gz",
     "data/SOURCES.json",
-    "tools/catalog.mjs",
-    "tools/build-data.mjs",
+    "tools/",
     "LICENSE",
     "README.md"
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "build:data": "node tools/build-data.mjs --sync",
+    "build:world": "node tools/build-world.mjs feeds && node tools/build-world.mjs stations",
+    "check:feeds": "node tools/check-feeds.mjs",
     "start": "node src/cli.mjs serve",
     "mcp": "node src/cli.mjs --mcp"
   },

@@ -5,6 +5,10 @@
 import fs from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
+  VERSION,
+  listWorldFeeds,
+  searchWorldStations,
+  worldStationsNear,
   stopsNear,
   searchStops,
   departures,
@@ -15,18 +19,42 @@ import {
 import { createTransitServer } from "./server.mjs";
 import { startMcpStdio } from "./mcp.mjs";
 
-const USAGE = `open-transit-radar v1.0.0 — Worldwide Public Transit CLI
+const USAGE = `open-transit-radar v${VERSION} — Worldwide Public Transit CLI
 
 Usage:
   open-transit-radar near <lat> <lng> | <lat>,<lng> [--radius-km N] [--mode M] [--country CC] [--limit N] [--json]
   open-transit-radar search <query> [--country CC] [--mode M] [--limit N] [--json]
   open-transit-radar departures <stopId> [--at ISO] [--limit N] [--live] [--sqlite PATH] [--json]
   open-transit-radar feeds [--country CC] [--realtime] [--format FMT] [--json]
+  open-transit-radar world-feeds [query] [--country CC] [--realtime] [--limit N] [--json]
+  open-transit-radar world-stations <query> [--country CC] [--limit N] [--json]
+  open-transit-radar world-stations --near <lat>,<lng> [--radius-km N] [--country CC] [--limit N] [--json]
   open-transit-radar sources [--json]
   open-transit-radar import-gtfs <gtfsDir> <sqlitePath> [--json]
   open-transit-radar serve [--port 8787] [--host 127.0.0.1]
   open-transit-radar --mcp
+  open-transit-radar --version
+
+Departures are illustrative samples unless --live (Norway, Switzerland) or --sqlite (your own GTFS import) is given.
 `;
+
+/** Reads a numeric flag, or `fallback` when it was not given. */
+function numFlag(flags, name, fallback) {
+  const raw = flags[name];
+  if (raw === undefined) return fallback;
+  const n = typeof raw === "string" && raw.trim() !== "" ? Number(raw) : NaN;
+  if (!Number.isFinite(n)) throw new RangeError(`--${name} needs a number`);
+  return n;
+}
+
+const strFlag = (flags, name) => (typeof flags[name] === "string" ? flags[name] : undefined);
+
+function delayNote(d) {
+  if (d.source === "schedule") return "SAMPLE";
+  if (!d.realtime) return "SCHED";
+  const min = Math.round((d.delaySec || 0) / 60);
+  return min > 0 ? `LIVE +${min} min (${d.expectedLocal})` : "LIVE";
+}
 
 const BOOLEAN_FLAGS = new Set(["json", "live", "realtime", "realtime-only", "mcp", "help", "version"]);
 
@@ -105,7 +133,7 @@ export async function runCli(argv = process.argv.slice(2)) {
     return;
   }
   if (flags.version) {
-    process.stdout.write("1.0.0\n");
+    process.stdout.write(`${VERSION}\n`);
     return;
   }
   if (flags.help || positional.length === 0) {
@@ -120,10 +148,10 @@ export async function runCli(argv = process.argv.slice(2)) {
     case "near": {
       const [lat, lng] = parseLatLngArgs(positional[1], positional[2]);
       const stops = stopsNear(lat, lng, {
-        radiusKm: flags["radius-km"] !== undefined ? Number(flags["radius-km"]) : 10,
-        mode: typeof flags.mode === "string" ? flags.mode : undefined,
-        country: typeof flags.country === "string" ? flags.country : undefined,
-        limit: flags.limit !== undefined ? Number(flags.limit) : 25,
+        radiusKm: numFlag(flags, "radius-km", 10),
+        mode: strFlag(flags, "mode"),
+        country: strFlag(flags, "country"),
+        limit: numFlag(flags, "limit", 25),
       });
       printResult({ count: stops.length, stops }, asJson, (r) =>
         r.stops.length === 0
@@ -138,9 +166,9 @@ export async function runCli(argv = process.argv.slice(2)) {
     case "search": {
       const query = positional.slice(1).join(" ");
       const stops = searchStops(query, {
-        country: typeof flags.country === "string" ? flags.country : undefined,
-        mode: typeof flags.mode === "string" ? flags.mode : undefined,
-        limit: flags.limit !== undefined ? Number(flags.limit) : 25,
+        country: strFlag(flags, "country"),
+        mode: strFlag(flags, "mode"),
+        limit: numFlag(flags, "limit", 25),
       });
       printResult({ count: stops.length, stops }, asJson, (r) =>
         r.stops.length === 0
@@ -154,18 +182,19 @@ export async function runCli(argv = process.argv.slice(2)) {
       const stopId = positional[1];
       if (!stopId) throw new Error("Usage: open-transit-radar departures <stopId>");
       const result = await departures(stopId, {
-        at: typeof flags.at === "string" ? flags.at : undefined,
-        limit: flags.limit !== undefined ? Number(flags.limit) : 15,
+        at: strFlag(flags, "at"),
+        limit: numFlag(flags, "limit", 15),
         live: Boolean(flags.live),
-        sqlitePath: typeof flags.sqlite === "string" ? flags.sqlite : undefined,
+        sqlitePath: strFlag(flags, "sqlite"),
       });
       printResult(result, asJson, (r) => {
         if (!r.stop) return `Stop not found: ${stopId}`;
-        const header = `${r.stop.name || stopId} (${r.source}${r.realtime ? " LIVE" : ""})`;
+        const kind = r.source === "schedule" ? "sample schedule" : r.source;
+        const header = `${r.stop.name || r.stop.stop_name || stopId} (${kind})${r.fallbackReason ? `\n${r.fallbackReason}` : ""}`;
         if (r.departures.length === 0) return `${header}\nNo upcoming departures.`;
         const rows = r.departures.map(
           (d) =>
-            `${d.scheduledLocal}  ${String(d.line).padEnd(14)} ${String(d.headsign).padEnd(26)} ${String(d.mode).padEnd(6)} ${d.realtime ? "LIVE" : "SCHED"}`
+            `${d.scheduledLocal}  ${String(d.line).padEnd(14)} ${String(d.headsign).padEnd(26)} ${String(d.mode).padEnd(6)} ${String(d.platform ?? "").padEnd(4)} ${delayNote(d)}`
         );
         return `${header}\n${rows.join("\n")}`;
       });
@@ -174,14 +203,55 @@ export async function runCli(argv = process.argv.slice(2)) {
 
     case "feeds": {
       const feeds = listFeeds({
-        country: typeof flags.country === "string" ? flags.country : undefined,
+        country: strFlag(flags, "country"),
         realtimeOnly: Boolean(flags.realtime || flags["realtime-only"]),
-        format: typeof flags.format === "string" ? flags.format : undefined,
+        format: strFlag(flags, "format"),
       });
       printResult({ count: feeds.length, feeds }, asJson, (r) =>
         r.feeds
           .map((f) => `${f.country}  ${f.format.padEnd(7)} ${f.realtime ? "RT " : "   "} ${f.id.padEnd(26)} ${f.name}`)
           .join("\n")
+      );
+      return;
+    }
+
+    case "world-feeds": {
+      const feeds = listWorldFeeds({
+        q: positional.slice(1).join(" "),
+        country: strFlag(flags, "country") ?? "",
+        realtimeOnly: Boolean(flags.realtime || flags["realtime-only"]),
+        limit: numFlag(flags, "limit", 25),
+      });
+      printResult({ count: feeds.length, feeds }, asJson, (r) =>
+        r.feeds.length === 0
+          ? "No feeds matched."
+          : r.feeds
+              .map((f) => `${f.country.padEnd(4)} ${f.format.padEnd(7)} ${f.authRequired ? "key " : "open"} ${f.id.padEnd(9)} ${f.name || f.provider}  ${f.url}`)
+              .join("\n")
+      );
+      return;
+    }
+
+    case "world-stations": {
+      let stations;
+      if (flags.near !== undefined) {
+        const [lat, lng] = parseLatLngArgs(strFlag(flags, "near"), positional[1]);
+        stations = worldStationsNear(lat, lng, {
+          radiusKm: numFlag(flags, "radius-km", 50),
+          country: strFlag(flags, "country") ?? "",
+          limit: numFlag(flags, "limit", 25),
+        });
+      } else {
+        const query = positional.slice(1).join(" ");
+        if (!query) throw new Error("Usage: open-transit-radar world-stations <query> | --near <lat>,<lng>");
+        stations = searchWorldStations(query, { country: strFlag(flags, "country") ?? "", limit: numFlag(flags, "limit", 25) });
+      }
+      printResult({ count: stations.length, stations }, asJson, (r) =>
+        r.stations.length === 0
+          ? "No stations matched."
+          : r.stations
+              .map((s) => `${s.id.padEnd(24)} ${s.name.padEnd(36)} ${s.country}${s.distanceKm !== undefined ? ` ${s.distanceKm.toFixed(1).padStart(7)} km` : ""}`)
+              .join("\n")
       );
       return;
     }
@@ -206,12 +276,16 @@ export async function runCli(argv = process.argv.slice(2)) {
     }
 
     case "serve": {
-      const port = flags.port !== undefined ? Number(flags.port) : 8787;
-      const host = typeof flags.host === "string" ? flags.host : "127.0.0.1";
+      const port = numFlag(flags, "port", 8787);
+      if (!Number.isInteger(port) || port < 0 || port > 65535) throw new RangeError("--port must be between 0 and 65535");
+      const host = strFlag(flags, "host") ?? "127.0.0.1";
       const server = createTransitServer();
-      await new Promise((resolve) => server.listen(port, host, resolve));
+      await new Promise((resolve, reject) => {
+        server.once("error", reject);
+        server.listen(port, host, resolve);
+      });
       const addr = server.address();
-      process.stderr.write(`open-transit-radar listening on http://${host}:${addr.port}\n`);
+      process.stderr.write(`open-transit-radar listening on http://${host.includes(":") ? `[${host}]` : host}:${addr.port}\n`);
       return;
     }
 

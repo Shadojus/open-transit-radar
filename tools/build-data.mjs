@@ -43,30 +43,42 @@ export function buildSeedObject() {
   });
 
   const stopNames = new Map(stops.map((s) => [s.id, s.name]));
+  const stopZones = new Map(stops.map((s) => [s.id, s.tz]));
 
-  const lines = LINES.map(([id, short, mode, agency, country, headsign, days, first, last, headwayMin, rawStops]) => {
+  const buildLine = ({ id, short, mode, agency, country, headsign, days, first, last, headwayMin, lineStops }) => {
+    // Seed entries are departures: nothing leaves the final stop towards itself
+    const served = isTerminus(stopNames.get(lineStops.at(-1).id), headsign) ? lineStops.slice(0, -1) : lineStops;
+    return { id, short, mode, agency, country, headsign, days: [...days], first, last, headwayMin, stops: served };
+  };
+
+  const lines = [];
+  for (const [id, short, mode, agency, country, headsign, days, first, last, headwayMin, rawStops, extra = {}] of LINES) {
     const lineStops = rawStops.map(([stopId, offsetMin]) => {
       if (!stopNames.has(stopId)) {
         throw new Error(`Line ${id} references unknown stop ${stopId}`);
       }
       return { id: stopId, offsetMin };
     });
-    // Seed entries are departures: nothing leaves the final stop towards itself
-    if (isTerminus(stopNames.get(lineStops.at(-1).id), headsign)) lineStops.pop();
-    return {
-      id,
-      short,
-      mode,
-      agency,
-      country,
-      headsign,
-      days: [...days],
-      first,
-      last,
-      headwayMin,
-      stops: lineStops,
-    };
-  });
+    // Offsets are added to local times, which only works within one timezone
+    if (new Set(lineStops.map((s) => stopZones.get(s.id))).size > 1) {
+      throw new Error(`Line ${id} crosses timezones`);
+    }
+    const base = { id, short, mode, agency, country, headsign, days, first, last, headwayMin, lineStops };
+    lines.push(buildLine(base));
+
+    // The same line runs back the other way, so its far end has departures too
+    if (lineStops.length > 1) {
+      const total = lineStops.at(-1).offsetMin;
+      lines.push(
+        buildLine({
+          ...base,
+          id: `${id}-back`,
+          headsign: extra.back ?? stopNames.get(lineStops[0].id),
+          lineStops: lineStops.toReversed().map((s) => ({ id: s.id, offsetMin: total - s.offsetMin })),
+        })
+      );
+    }
+  }
 
   const feeds = FEEDS.map(([id, name, country, provider, license, format, realtime, url, urlKind, authRequired]) => ({
     id,
@@ -83,9 +95,9 @@ export function buildSeedObject() {
 
   return {
     schema: "open-transit-radar/seed@1",
-    generatedAt: "2026-11-28T00:00:00Z",
+    generatedAt: "2026-12-24T00:00:00Z",
     license: "MIT",
-    note: "Curated global rail/metro hubs, official open GTFS/GTFS-RT feed catalog, and illustrative sample timetable patterns.",
+    note: "Curated rail and metro hubs, a directory of official open GTFS/GTFS-RT feeds, and illustrative sample timetable patterns (not official schedules).",
     stops,
     lines,
     feeds,
