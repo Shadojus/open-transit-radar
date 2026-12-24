@@ -8,12 +8,19 @@ import http from "node:http";
 import net from "node:net";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
+  VERSION,
   loadSeed,
   listSources,
   stopsNear,
   searchStops,
   departures,
   listFeeds,
+  loadWorldFeeds,
+  loadWorldStations,
+  listWorldFeeds,
+  listWorldFeedCountries,
+  searchWorldStations,
+  worldStationsNear,
 } from "./index.mjs";
 import { readBoundedJson } from "./live.mjs";
 
@@ -107,7 +114,7 @@ export function buildOpenApiSpec(baseUrl = "http://127.0.0.1:8787") {
     openapi: "3.1.0",
     info: {
       title: "@shadojus/open-transit-radar API",
-      version: "1.0.0",
+      version: VERSION,
       license: { name: "MIT", identifier: "MIT" },
       description:
         "Zero-dependency Worldwide Public Transit API: global rail/metro hubs, curated GTFS/GTFS-RT feed catalog, and offline/live departures.",
@@ -185,6 +192,51 @@ export function buildOpenApiSpec(baseUrl = "http://127.0.0.1:8787") {
         get: {
           summary: "Upstream open transit data sources and licensing metadata",
           responses: { "200": { description: "Sources and attribution metadata" } },
+        },
+      },
+      "/v1/world/feeds": {
+        get: {
+          summary: "Search the bundled Mobility Database catalog of GTFS and GTFS-RT feeds",
+          parameters: [
+            { name: "q", in: "query", schema: { type: "string" } },
+            { name: "country", in: "query", schema: { type: "string" } },
+            { name: "realtimeOnly", in: "query", schema: { type: "boolean", default: false } },
+            { name: "limit", in: "query", schema: { type: "integer", default: 100, maximum: 500 } },
+          ],
+          responses: { "200": { description: "Matching feeds" } },
+        },
+      },
+      "/v1/world/feeds/countries": {
+        get: {
+          summary: "Countries of the world feed catalog with feed counts",
+          responses: { "200": { description: "Country codes and counts, largest first" } },
+        },
+      },
+      "/v1/world/stations": {
+        get: {
+          summary: "Search the station gazetteer by name, city, ID, UIC or Amtrak code",
+          parameters: [
+            { name: "q", in: "query", schema: { type: "string" } },
+            { name: "country", in: "query", schema: { type: "string" } },
+            { name: "limit", in: "query", schema: { type: "integer", default: 25, maximum: 200 } },
+          ],
+          responses: { "200": { description: "Matching stations" } },
+        },
+      },
+      "/v1/world/stations/near": {
+        get: {
+          summary: "Find gazetteer stations near a WGS84 coordinate",
+          parameters: [
+            { name: "lat", in: "query", required: true, schema: { type: "number" } },
+            { name: "lng", in: "query", required: true, schema: { type: "number" } },
+            { name: "radiusKm", in: "query", schema: { type: "number", default: 50 } },
+            { name: "country", in: "query", schema: { type: "string" } },
+            { name: "limit", in: "query", schema: { type: "integer", default: 25, maximum: 200 } },
+          ],
+          responses: {
+            "200": { description: "Nearby stations sorted by distanceKm" },
+            "400": { description: "Invalid coordinates or parameters" },
+          },
         },
       },
     },
@@ -354,10 +406,12 @@ export function createTransitServer({
           {
             status: "ok",
             service: "@shadojus/open-transit-radar",
-            version: "1.0.0",
+            version: VERSION,
             stops: seed.stops.length,
             lines: seed.lines.length,
             feeds: seed.feeds.length,
+            worldFeeds: loadWorldFeeds().totalFeeds,
+            worldStations: loadWorldStations().totalStations,
           },
           { cacheControl: "no-cache" }
         );
@@ -394,7 +448,8 @@ export function createTransitServer({
         return;
       }
 
-      if (pathname === "/v1/stops/near") {
+      if (pathname === "/v1/stops/near" || pathname === "/v1/world/stations/near") {
+        const world = pathname.startsWith("/v1/world/");
         const latStr = url.searchParams.get("lat");
         const lngStr = url.searchParams.get("lng");
         if (latStr === null || lngStr === null || latStr === "" || lngStr === "") {
@@ -403,16 +458,49 @@ export function createTransitServer({
         }
         const lat = Number(latStr);
         const lng = Number(lngStr);
-        const radiusKm = url.searchParams.get("radiusKm") ? Number(url.searchParams.get("radiusKm")) : 10;
+        const radiusKm = url.searchParams.get("radiusKm") ? Number(url.searchParams.get("radiusKm")) : world ? 50 : 10;
         const mode = url.searchParams.get("mode") || undefined;
         const country = url.searchParams.get("country") || undefined;
         const limit = url.searchParams.get("limit") ? Number(url.searchParams.get("limit")) : 25;
         try {
-          const stops = stopsNear(lat, lng, { radiusKm, mode, country, limit });
-          sendJson(req, res, 200, { lat, lng, radiusKm, count: stops.length, stops });
+          if (world) {
+            const stations = worldStationsNear(lat, lng, { radiusKm, country, limit });
+            sendJson(req, res, 200, { lat, lng, radiusKm, count: stations.length, stations }, { cacheControl: "public, max-age=300" });
+          } else {
+            const stops = stopsNear(lat, lng, { radiusKm, mode, country, limit });
+            sendJson(req, res, 200, { lat, lng, radiusKm, count: stops.length, stops });
+          }
         } catch (err) {
           sendJson(req, res, 400, { error: err.message }, { etag: false });
         }
+        return;
+      }
+
+      if (pathname === "/v1/world/feeds") {
+        const feeds = listWorldFeeds({
+          q: url.searchParams.get("q") || "",
+          country: url.searchParams.get("country") || "",
+          realtimeOnly: parseBool(url.searchParams.get("realtimeOnly") || url.searchParams.get("realtime")),
+          limit: url.searchParams.get("limit") ? Number(url.searchParams.get("limit")) : 100,
+        });
+        const { totalFeeds, harvestedAt } = loadWorldFeeds();
+        sendJson(req, res, 200, { count: feeds.length, totalFeeds, harvestedAt, feeds }, { cacheControl: "public, max-age=300" });
+        return;
+      }
+
+      if (pathname === "/v1/world/feeds/countries") {
+        const countries = listWorldFeedCountries();
+        sendJson(req, res, 200, { count: countries.length, countries }, { cacheControl: "public, max-age=300" });
+        return;
+      }
+
+      if (pathname === "/v1/world/stations") {
+        const stations = searchWorldStations(url.searchParams.get("q") || "", {
+          country: url.searchParams.get("country") || "",
+          limit: url.searchParams.get("limit") ? Number(url.searchParams.get("limit")) : 25,
+        });
+        const { totalStations } = loadWorldStations();
+        sendJson(req, res, 200, { count: stations.length, totalStations, stations }, { cacheControl: "public, max-age=300" });
         return;
       }
 

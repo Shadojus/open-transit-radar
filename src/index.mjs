@@ -6,6 +6,8 @@ import fs from "node:fs";
 import zlib from "node:zlib";
 import {
   parseDelimited,
+  readDelimitedFile,
+  GTFS_SQLITE_SCHEMA,
   gtfsRouteTypeToMode,
   parseGtfsTimeSeconds,
   importGtfsDirectory,
@@ -18,8 +20,12 @@ import {
   fetchEnturDepartures,
   fetchSwissStationboard,
 } from "./live.mjs";
+import { addDaysToYmd, formatHm, getLocalParts, localDateTimeToUtcMs } from "./time.mjs";
 
 const EARTH_RADIUS_KM = 6371.0088;
+
+/** Package version, read from package.json so every surface reports the same one. */
+export const VERSION = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 
 const SEED_URL = new URL("../data/seed.json", import.meta.url);
 const SOURCES_URL = new URL("../data/SOURCES.json", import.meta.url);
@@ -129,6 +135,27 @@ function clampLimit(limit, fallback = 25, max = 200) {
   return Math.min(max, Math.floor(n));
 }
 
+function isBlank(value) {
+  return value === null || value === undefined || typeof value === "boolean" || String(value).trim() === "";
+}
+
+/** Validates a coordinate and radius, accepting numbers and numeric strings. */
+function parseNearArgs(lat, lng, radiusKm) {
+  const latNum = isBlank(lat) ? NaN : Number(lat);
+  const lngNum = isBlank(lng) ? NaN : Number(lng);
+  const radNum = isBlank(radiusKm) ? NaN : Number(radiusKm);
+  if (!Number.isFinite(latNum) || latNum < -90 || latNum > 90) {
+    throw new RangeError("lat must be a finite number between -90 and 90");
+  }
+  if (!Number.isFinite(lngNum) || lngNum < -180 || lngNum > 180) {
+    throw new RangeError("lng must be a finite number between -180 and 180");
+  }
+  if (!Number.isFinite(radNum) || radNum < 0) {
+    throw new RangeError("radiusKm must be a non-negative finite number");
+  }
+  return { latNum, lngNum, radNum };
+}
+
 /**
  * Returns a single stop by ID (or UIC / Entur StopPlace ID), or `null` if unknown.
  * @param {string} stopId
@@ -146,24 +173,7 @@ export function getStop(stopId) {
  * @param {{ radiusKm?: number, mode?: string, country?: string, limit?: number }} [options]
  */
 export function stopsNear(lat, lng, { radiusKm = 10, mode, country, limit = 25 } = {}) {
-  if (lat === null || lat === undefined || typeof lat === "boolean" || String(lat).trim() === "") {
-    throw new RangeError("lat must be a finite number between -90 and 90");
-  }
-  if (lng === null || lng === undefined || typeof lng === "boolean" || String(lng).trim() === "") {
-    throw new RangeError("lng must be a finite number between -180 and 180");
-  }
-  const latNum = Number(lat);
-  const lngNum = Number(lng);
-  const radNum = Number(radiusKm);
-  if (!Number.isFinite(latNum) || latNum < -90 || latNum > 90) {
-    throw new RangeError("lat must be a finite number between -90 and 90");
-  }
-  if (!Number.isFinite(lngNum) || lngNum < -180 || lngNum > 180) {
-    throw new RangeError("lng must be a finite number between -180 and 180");
-  }
-  if (!Number.isFinite(radNum) || radNum < 0) {
-    throw new RangeError("radiusKm must be a non-negative finite number");
-  }
+  const { latNum, lngNum, radNum } = parseNearArgs(lat, lng, radiusKm);
 
   const modeNorm = mode ? String(mode).toLowerCase().trim() : null;
   const countryNorm = country ? String(country).toUpperCase().trim() : null;
@@ -258,77 +268,9 @@ export function listFeeds({ country, realtimeOnly = false, format } = {}) {
 
 // --- Timezone-aware offline departure scheduler ---
 
-const _dtfCache = new Map();
-
-function getFormatter(tz) {
-  let fmt = _dtfCache.get(tz);
-  if (!fmt) {
-    fmt = new Intl.DateTimeFormat("en-GB", {
-      timeZone: tz,
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hourCycle: "h23",
-    });
-    _dtfCache.set(tz, fmt);
-  }
-  return fmt;
-}
-
-function getLocalParts(ms, tz) {
-  const parts = getFormatter(tz).formatToParts(new Date(ms));
-  const map = Object.create(null);
-  for (const p of parts) {
-    if (p.type !== "literal") map[p.type] = Number.parseInt(p.value, 10);
-  }
-  // Treat hour 24 edge case safely
-  const hour = map.hour === 24 ? 0 : map.hour;
-  return {
-    year: map.year,
-    month: map.month,
-    day: map.day,
-    hour,
-    minute: map.minute,
-    second: map.second,
-  };
-}
-
-function localDateTimeToUtcMs(year, month, day, totalMinutes, tz) {
-  const guess = Date.UTC(year, month - 1, day, 0, totalMinutes, 0, 0);
-  const p1 = getLocalParts(guess, tz);
-  const asUtc1 = Date.UTC(p1.year, p1.month - 1, p1.day, p1.hour, p1.minute, p1.second);
-  let utcMs = guess - (asUtc1 - guess);
-  const p2 = getLocalParts(utcMs, tz);
-  const asUtc2 = Date.UTC(p2.year, p2.month - 1, p2.day, p2.hour, p2.minute, p2.second);
-  utcMs = guess - (asUtc2 - utcMs);
-  return utcMs;
-}
-
 function parseHmMinutes(hm) {
   const [h, m] = String(hm).split(":").map((x) => Number.parseInt(x, 10));
   return h * 60 + m;
-}
-
-function formatHm(totalMinutes) {
-  const wrapped = ((totalMinutes % 1440) + 1440) % 1440;
-  const h = String(Math.floor(wrapped / 60)).padStart(2, "0");
-  const m = String(wrapped % 60).padStart(2, "0");
-  return `${h}:${m}`;
-}
-
-function addDaysToYmd(year, month, day, deltaDays) {
-  const d = new Date(Date.UTC(year, month - 1, day + deltaDays));
-  const dow = d.getUTCDay(); // 0=Sun..6=Sat
-  const isoWeekday = dow === 0 ? 7 : dow; // 1=Mon..7=Sun
-  return {
-    year: d.getUTCFullYear(),
-    month: d.getUTCMonth() + 1,
-    day: d.getUTCDate(),
-    isoWeekday,
-  };
 }
 
 /**
@@ -340,7 +282,7 @@ export function scheduledDepartures(stopId, { at = new Date(), limit = 15 } = {}
   const stop = getStop(stopId);
   if (!stop) return [];
 
-  const refDate = at instanceof Date ? at : new Date(at);
+  const refDate = at instanceof Date ? at : new Date(at ?? Date.now());
   if (Number.isNaN(refDate.getTime())) {
     throw new RangeError("Invalid 'at' timestamp");
   }
@@ -365,7 +307,7 @@ export function scheduledDepartures(stopId, { at = new Date(), limit = 15 } = {}
 
       for (let origMin = firstMin; origMin <= lastMin; origMin += headway) {
         const stopMin = origMin + offsetMin;
-        const depMs = localDateTimeToUtcMs(calDay.year, calDay.month, calDay.day, stopMin, tz);
+        const depMs = localDateTimeToUtcMs(calDay.year, calDay.month, calDay.day, stopMin * 60, tz);
         if (depMs < refMs) continue;
         results.push({
           stopId: stop.id,
@@ -390,6 +332,23 @@ export function scheduledDepartures(stopId, { at = new Date(), limit = 15 } = {}
 }
 
 /**
+ * Picks the live source for a stop, or `null` when it has none. A UIC code alone is not
+ * enough: the Swiss stationboard only knows Swiss stops.
+ */
+function liveAdapterFor(stop) {
+  if (stop.entur) {
+    return { source: "entur-graphql", fetch: (options) => fetchEnturDepartures(stop.entur, options) };
+  }
+  if (stop.uic && stop.country === "CH") {
+    return { source: "opentransportdata-ch", fetch: (options) => fetchSwissStationboard(stop.uic, options) };
+  }
+  return null;
+}
+
+/** Countries whose stops can have live departures. */
+export const LIVE_COUNTRIES = Object.freeze(["CH", "NO"]);
+
+/**
  * Returns upcoming departures for a stop (from live api.entur.io / transport.opendata.ch if `live: true`,
  * an imported GTFS SQLite database if `sqlitePath` is provided, or offline seed schedules).
  *
@@ -400,7 +359,7 @@ export async function departures(
   stopId,
   { at = new Date(), limit = 15, live = false, fetchImpl, sqlitePath, timeoutMs = 15000 } = {}
 ) {
-  const refDate = at instanceof Date ? at : new Date(at);
+  const refDate = at instanceof Date ? at : new Date(at ?? Date.now());
   if (Number.isNaN(refDate.getTime())) {
     throw new RangeError("Invalid 'at' timestamp");
   }
@@ -440,63 +399,38 @@ export async function departures(
   }
 
   let liveError = null;
-  let noLiveAdapter = false;
-  if (live) {
-    if (!stop.entur && !stop.uic) {
-      noLiveAdapter = true;
-    } else {
-      try {
-        if (stop.entur) {
-          const liveRows = await fetchEnturDepartures(stop.entur, {
-            stopId: stop.id,
-            limit: maxItems,
-            fetchImpl: fetchImpl ?? globalThis.fetch,
-            timeoutMs,
-          });
-          return {
-            stopId: stop.id,
-            stop,
-            at: atIso,
-            source: "entur-graphql",
-            realtime: liveRows.some((r) => r.realtime),
-            isLive: true,
-            fallback: false,
-            fallbackReason: null,
-            count: liveRows.length,
-            departures: liveRows,
-          };
-        }
-        if (stop.uic) {
-          const liveRows = await fetchSwissStationboard(stop.uic, {
-            stopId: stop.id,
-            limit: maxItems,
-            fetchImpl: fetchImpl ?? globalThis.fetch,
-            timeoutMs,
-          });
-          return {
-            stopId: stop.id,
-            stop,
-            at: atIso,
-            source: "opentransportdata-ch",
-            realtime: liveRows.some((r) => r.realtime),
-            isLive: true,
-            fallback: false,
-            fallbackReason: null,
-            count: liveRows.length,
-            departures: liveRows,
-          };
-        }
-      } catch (err) {
-        liveError = err instanceof Error ? err.message : String(err);
-      }
+  const adapter = live ? liveAdapterFor(stop) : null;
+  if (adapter) {
+    try {
+      const liveRows = await adapter.fetch({
+        stopId: stop.id,
+        limit: maxItems,
+        fetchImpl: fetchImpl ?? globalThis.fetch,
+        timeoutMs,
+      });
+      return {
+        stopId: stop.id,
+        stop,
+        at: atIso,
+        source: adapter.source,
+        realtime: liveRows.some((r) => r.realtime),
+        isLive: true,
+        fallback: false,
+        fallbackReason: null,
+        count: liveRows.length,
+        departures: liveRows,
+      };
+    } catch (err) {
+      liveError = err instanceof Error ? err.message : String(err);
     }
   }
+  const noLiveAdapter = Boolean(live && !adapter);
 
   const sched = scheduledDepartures(stop.id, { at: refDate, limit: maxItems });
   const isFallback = Boolean(live && (liveError || noLiveAdapter));
   const fallbackReason = !isFallback
     ? null
-    : liveError || `No live adapter for ${stop.country || "stop"} (${stop.id}); returning offline schedule`;
+    : liveError || `No live source for ${stop.id} (live departures cover ${LIVE_COUNTRIES.join(" and ")}); returning the sample schedule`;
   const envelope = {
     stopId: stop.id,
     stop,
@@ -518,6 +452,8 @@ export async function departures(
 
 export {
   parseDelimited,
+  readDelimitedFile,
+  GTFS_SQLITE_SCHEMA,
   gtfsRouteTypeToMode,
   parseGtfsTimeSeconds,
   importGtfsDirectory,
@@ -529,22 +465,24 @@ export {
   fetchSwissStationboard,
 };
 
-// ---------- Worldwide Mobility Database GTFS (2,844+ feeds / 82 countries) & World Stations (2,101+ / 41 countries) ----------
+// ---------- World catalogs: Mobility Database feeds and the station gazetteer ----------
 const WORLD_FEEDS_URL = new URL("../data/gtfs-feeds-world.json.gz", import.meta.url);
 const WORLD_STATIONS_URL = new URL("../data/stations-world.json.gz", import.meta.url);
 
 let _worldFeedsCache = null;
 let _worldStationsCache = null;
 
+function readGzipJson(url, fallback) {
+  return fs.existsSync(url) ? JSON.parse(zlib.gunzipSync(fs.readFileSync(url)).toString("utf8")) : fallback;
+}
+
+/** Raw world feed catalog (compact keys), as bundled in `data/gtfs-feeds-world.json.gz`. */
 export function loadWorldFeeds() {
-  if (!_worldFeedsCache) {
-    _worldFeedsCache = fs.existsSync(WORLD_FEEDS_URL)
-      ? JSON.parse(zlib.gunzipSync(fs.readFileSync(WORLD_FEEDS_URL)).toString("utf8"))
-      : { totalFeeds: 0, totalCountries: 0, countryCounts: {}, feeds: [] };
-  }
+  _worldFeedsCache ??= readGzipJson(WORLD_FEEDS_URL, { totalFeeds: 0, realtimeFeeds: 0, totalCountries: 0, countryCounts: {}, feeds: [] });
   return _worldFeedsCache;
 }
 
+/** Countries of the world feed catalog with their feed counts, largest first. */
 export function listWorldFeedCountries() {
   const wf = loadWorldFeeds();
   return Object.entries(wf.countryCounts || {})
@@ -552,14 +490,23 @@ export function listWorldFeedCountries() {
     .sort((a, b) => b.count - a.count || a.code.localeCompare(b.code));
 }
 
+function worldCountry(country) {
+  const cc = country ? String(country).toUpperCase().trim() : "";
+  return cc === "ALL" ? "" : cc;
+}
+
+/**
+ * Searches the bundled Mobility Database catalog of GTFS and GTFS-RT feeds.
+ * @param {{ q?: string, country?: string, realtimeOnly?: boolean, limit?: number }} [options]
+ */
 export function listWorldFeeds({ q = "", country = "", realtimeOnly = false, limit = 100 } = {}) {
   const wf = loadWorldFeeds();
   const qn = normalizeText(clampQuery(q));
-  const cc = country ? String(country).toUpperCase().trim() : "";
+  const cc = worldCountry(country);
   const max = clampLimit(limit, 100, 500);
   const out = [];
   for (const f of wf.feeds || []) {
-    if (cc && cc !== "ALL" && f.c !== cc) continue;
+    if (cc && f.c !== cc) continue;
     if (realtimeOnly && !f.rt) continue;
     if (qn && !normalizeText(`${f.n} ${f.p || ""} ${f.c || ""} ${f.r || ""} ${f.m || ""} ${f.id}`).includes(qn)) continue;
     out.push({
@@ -571,7 +518,10 @@ export function listWorldFeeds({ q = "", country = "", realtimeOnly = false, lim
       city: f.m || "",
       format: f.f || "GTFS",
       realtime: Boolean(f.rt),
+      entities: f.e || [],
       url: f.u || "",
+      licenseUrl: f.l || "",
+      authRequired: Boolean(f.a),
       bbox: f.b || null,
     });
     if (out.length >= max) break;
@@ -579,46 +529,74 @@ export function listWorldFeeds({ q = "", country = "", realtimeOnly = false, lim
   return out;
 }
 
+/** Raw station gazetteer (compact keys), as bundled in `data/stations-world.json.gz`. */
 export function loadWorldStations() {
-  if (!_worldStationsCache) {
-    _worldStationsCache = fs.existsSync(WORLD_STATIONS_URL)
-      ? JSON.parse(zlib.gunzipSync(fs.readFileSync(WORLD_STATIONS_URL)).toString("utf8"))
-      : { totalStations: 0, totalCountries: 0, stations: [] };
-  }
+  _worldStationsCache ??= readGzipJson(WORLD_STATIONS_URL, { totalStations: 0, totalCountries: 0, stations: [] });
   return _worldStationsCache;
 }
 
+function worldStation(s) {
+  const station = {
+    id: s.id,
+    name: s.n,
+    city: s.city || "",
+    country: s.c,
+    lat: s.lat,
+    lng: s.lon,
+    tz: s.tz,
+    modes: s.m || ["rail"],
+  };
+  if (s.uic) station.uic = s.uic;
+  if (s.amtrak) station.amtrak = s.amtrak;
+  return station;
+}
+
+/**
+ * Searches the station gazetteer by name, city, ID, UIC or Amtrak code. Accepts the same
+ * spelling variants as `searchStops`. These stations have no departures of their own.
+ * @param {string} query
+ * @param {{ country?: string, limit?: number }} [options]
+ */
 export function searchWorldStations(query = "", { country = "", limit = 25 } = {}) {
   const ws = loadWorldStations();
   query = clampQuery(query);
   const qn = normalizeText(query);
-  const cc = country ? String(country).toUpperCase().trim() : "";
+  const cc = worldCountry(country);
   const max = clampLimit(limit, 25, 200);
-  const out = [];
+  const scored = [];
   for (const s of ws.stations || []) {
-    if (cc && cc !== "ALL" && s.c !== cc) continue;
-    if (
-      qn &&
-      !normalizeText(`${s.n} ${s.city || ""} ${s.id} ${s.uic || ""} ${s.amtrak || ""}`).includes(qn) &&
-      !matchesWords(`${s.n} ${s.city || ""}`, query)
-    ) continue;
-    out.push({ id: s.id, name: s.n, city: s.city || "", country: s.c, lat: s.lat, lng: s.lon, tz: s.tz, modes: s.m || ["rail"], uic: s.uic, amtrak: s.amtrak });
-    if (out.length >= max) break;
+    if (cc && s.c !== cc) continue;
+    let rank = 2;
+    if (qn) {
+      const name = normalizeText(s.n);
+      if (name === qn || normalizeText(s.id) === qn || s.uic === qn || normalizeText(s.amtrak) === qn) rank = 0;
+      else if (name.startsWith(qn) || normalizeText(s.city).startsWith(qn)) rank = 1;
+      else if (name.includes(qn) || normalizeText(`${s.city || ""} ${s.id}`).includes(qn)) rank = 2;
+      else if (matchesWords(`${s.n} ${s.city || ""}`, query)) rank = 3;
+      else continue;
+    }
+    scored.push({ rank, s });
   }
-  return out;
+  if (qn) scored.sort((a, b) => a.rank - b.rank || a.s.n.localeCompare(b.s.n));
+  return scored.slice(0, max).map((x) => worldStation(x.s));
 }
 
+/**
+ * Finds gazetteer stations within `radiusKm` of `(lat, lng)`, nearest first.
+ * @param {number} lat
+ * @param {number} lng
+ * @param {{ radiusKm?: number, country?: string, limit?: number }} [options]
+ */
 export function worldStationsNear(lat, lng, { radiusKm = 50, country = "", limit = 25 } = {}) {
+  const { latNum, lngNum, radNum } = parseNearArgs(lat, lng, radiusKm);
   const ws = loadWorldStations();
-  const cc = country ? String(country).toUpperCase().trim() : "";
+  const cc = worldCountry(country);
   const max = clampLimit(limit, 25, 200);
   const hits = [];
   for (const s of ws.stations || []) {
-    if (cc && cc !== "ALL" && s.c !== cc) continue;
-    const d = haversineKm(Number(lat), Number(lng), s.lat, s.lon);
-    if (d <= radiusKm) {
-      hits.push({ id: s.id, name: s.n, city: s.city || "", country: s.c, lat: s.lat, lng: s.lon, tz: s.tz, modes: s.m || ["rail"], distanceKm: Math.round(d * 10) / 10 });
-    }
+    if (cc && s.c !== cc) continue;
+    const d = haversineKm(latNum, lngNum, s.lat, s.lon);
+    if (d <= radNum) hits.push({ ...worldStation(s), distanceKm: Math.round(d * 1000) / 1000 });
   }
   hits.sort((a, b) => a.distanceKm - b.distanceKm || a.name.localeCompare(b.name));
   return hits.slice(0, max);

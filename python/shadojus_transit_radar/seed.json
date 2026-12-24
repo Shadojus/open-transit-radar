@@ -1,8 +1,8 @@
 {
   "schema": "open-transit-radar/seed@1",
-  "generatedAt": "2026-11-28T00:00:00Z",
+  "generatedAt": "2026-12-24T00:00:00Z",
   "license": "MIT",
-  "note": "Curated global rail/metro hubs, official open GTFS/GTFS-RT feed catalog, and illustrative sample timetable patterns.",
+  "note": "Curated rail and metro hubs, a directory of official open GTFS/GTFS-RT feeds, and illustrative sample timetable patterns (not official schedules).",
   "stops": [
     {
       "id": "de-ber-hbf",
@@ -1326,7 +1326,7 @@
   ],
   "lines": [
     {
-      "id": "de-ice-bm",
+      "id": "de-ice-28",
       "short": "ICE 28",
       "mode": "rail",
       "agency": "DB Fernverkehr",
@@ -1342,25 +1342,67 @@
         7
       ],
       "first": "05:30",
-      "last": "21:30",
+      "last": "20:30",
       "headwayMin": 60,
       "stops": [
         {
-          "id": "de-ber-hbf",
+          "id": "de-ham-hbf",
           "offsetMin": 0
         },
         {
+          "id": "de-ber-hbf",
+          "offsetMin": 105
+        },
+        {
           "id": "de-lej-hbf",
-          "offsetMin": 70
+          "offsetMin": 185
         },
         {
           "id": "de-nue-hbf",
-          "offsetMin": 190
+          "offsetMin": 305
         }
       ]
     },
     {
-      "id": "de-ice-hm",
+      "id": "de-ice-28-back",
+      "short": "ICE 28",
+      "mode": "rail",
+      "agency": "DB Fernverkehr",
+      "country": "DE",
+      "headsign": "Hamburg Hbf",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:30",
+      "last": "20:30",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "de-muc-hbf",
+          "offsetMin": 0
+        },
+        {
+          "id": "de-nue-hbf",
+          "offsetMin": 70
+        },
+        {
+          "id": "de-lej-hbf",
+          "offsetMin": 190
+        },
+        {
+          "id": "de-ber-hbf",
+          "offsetMin": 270
+        }
+      ]
+    },
+    {
+      "id": "de-ice-25",
       "short": "ICE 25",
       "mode": "rail",
       "agency": "DB Fernverkehr",
@@ -1375,8 +1417,8 @@
         6,
         7
       ],
-      "first": "05:00",
-      "last": "21:00",
+      "first": "05:15",
+      "last": "19:15",
       "headwayMin": 60,
       "stops": [
         {
@@ -1385,20 +1427,50 @@
         },
         {
           "id": "de-nue-hbf",
-          "offsetMin": 60
+          "offsetMin": 65
         },
         {
-          "id": "de-fra-hbf",
-          "offsetMin": 150
-        },
-        {
-          "id": "de-cgn-hbf",
-          "offsetMin": 235
+          "id": "de-haj-hbf",
+          "offsetMin": 245
         }
       ]
     },
     {
-      "id": "de-ice-hb",
+      "id": "de-ice-25-back",
+      "short": "ICE 25",
+      "mode": "rail",
+      "agency": "DB Fernverkehr",
+      "country": "DE",
+      "headsign": "München Hbf",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:15",
+      "last": "19:15",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "de-ham-hbf",
+          "offsetMin": 0
+        },
+        {
+          "id": "de-haj-hbf",
+          "offsetMin": 80
+        },
+        {
+          "id": "de-nue-hbf",
+          "offsetMin": 260
+        }
+      ]
+    },
+    {
+      "id": "de-ice-10",
       "short": "ICE 10",
       "mode": "rail",
       "agency": "DB Fernverkehr",
@@ -1423,11 +1495,173 @@
         },
         {
           "id": "de-dus-hbf",
-          "offsetMin": 25
+          "offsetMin": 22
         },
         {
           "id": "de-haj-hbf",
-          "offsetMin": 130
+          "offsetMin": 160
+        }
+      ]
+    },
+    {
+      "id": "de-ice-10-back",
+      "short": "ICE 10",
+      "mode": "rail",
+      "agency": "DB Fernverkehr",
+      "country": "DE",
+      "headsign": "Köln Hbf",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:15",
+      "last": "20:15",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "de-ber-hbf",
+          "offsetMin": 0
+        },
+        {
+          "id": "de-haj-hbf",
+          "offsetMin": 100
+        },
+        {
+          "id": "de-dus-hbf",
+          "offsetMin": 238
+        }
+      ]
+    },
+    {
+      "id": "de-ice-41",
+      "short": "ICE 41",
+      "mode": "rail",
+      "agency": "DB Fernverkehr",
+      "country": "DE",
+      "headsign": "München Hbf",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:45",
+      "last": "19:45",
+      "headwayMin": 120,
+      "stops": [
+        {
+          "id": "de-cgn-hbf",
+          "offsetMin": 0
+        },
+        {
+          "id": "de-fra-hbf",
+          "offsetMin": 65
+        },
+        {
+          "id": "de-nue-hbf",
+          "offsetMin": 190
+        }
+      ]
+    },
+    {
+      "id": "de-ice-41-back",
+      "short": "ICE 41",
+      "mode": "rail",
+      "agency": "DB Fernverkehr",
+      "country": "DE",
+      "headsign": "Köln Hbf",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:45",
+      "last": "19:45",
+      "headwayMin": 120,
+      "stops": [
+        {
+          "id": "de-muc-hbf",
+          "offsetMin": 0
+        },
+        {
+          "id": "de-nue-hbf",
+          "offsetMin": 65
+        },
+        {
+          "id": "de-fra-hbf",
+          "offsetMin": 190
+        }
+      ]
+    },
+    {
+      "id": "de-ice-11",
+      "short": "ICE 11",
+      "mode": "rail",
+      "agency": "DB Fernverkehr",
+      "country": "DE",
+      "headsign": "München Hbf",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:05",
+      "last": "20:05",
+      "headwayMin": 120,
+      "stops": [
+        {
+          "id": "de-fra-hbf",
+          "offsetMin": 0
+        },
+        {
+          "id": "de-str-hbf",
+          "offsetMin": 80
+        }
+      ]
+    },
+    {
+      "id": "de-ice-11-back",
+      "short": "ICE 11",
+      "mode": "rail",
+      "agency": "DB Fernverkehr",
+      "country": "DE",
+      "headsign": "Frankfurt (Main) Hbf",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:05",
+      "last": "20:05",
+      "headwayMin": 120,
+      "stops": [
+        {
+          "id": "de-muc-hbf",
+          "offsetMin": 0
+        },
+        {
+          "id": "de-str-hbf",
+          "offsetMin": 135
         }
       ]
     },
@@ -1458,38 +1692,8 @@
       ]
     },
     {
-      "id": "at-rj-vs",
-      "short": "RJ 560",
-      "mode": "rail",
-      "agency": "ÖBB",
-      "country": "AT",
-      "headsign": "Salzburg Hbf",
-      "days": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7
-      ],
-      "first": "05:40",
-      "last": "21:40",
-      "headwayMin": 60,
-      "stops": [
-        {
-          "id": "at-vie-hbf",
-          "offsetMin": 0
-        },
-        {
-          "id": "at-lnz-hbf",
-          "offsetMin": 75
-        }
-      ]
-    },
-    {
-      "id": "at-rj-gi",
-      "short": "RJ 161",
+      "id": "at-rjx-wi",
+      "short": "RJX",
       "mode": "rail",
       "agency": "ÖBB",
       "country": "AT",
@@ -1503,26 +1707,172 @@
         6,
         7
       ],
-      "first": "06:10",
-      "last": "20:10",
-      "headwayMin": 120,
+      "first": "05:55",
+      "last": "19:55",
+      "headwayMin": 60,
       "stops": [
         {
-          "id": "at-grz-hbf",
+          "id": "at-vie-hbf",
           "offsetMin": 0
         },
         {
-          "id": "at-vie-hbf",
-          "offsetMin": 150
+          "id": "at-lnz-hbf",
+          "offsetMin": 75
         },
         {
           "id": "at-szg-hbf",
-          "offsetMin": 390
+          "offsetMin": 150
         }
       ]
     },
     {
-      "id": "ch-ic1-zg",
+      "id": "at-rjx-wi-back",
+      "short": "RJX",
+      "mode": "rail",
+      "agency": "ÖBB",
+      "country": "AT",
+      "headsign": "Wien Hbf",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:55",
+      "last": "19:55",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "at-inn-hbf",
+          "offsetMin": 0
+        },
+        {
+          "id": "at-szg-hbf",
+          "offsetMin": 108
+        },
+        {
+          "id": "at-lnz-hbf",
+          "offsetMin": 183
+        }
+      ]
+    },
+    {
+      "id": "at-rj-gw",
+      "short": "RJ",
+      "mode": "rail",
+      "agency": "ÖBB",
+      "country": "AT",
+      "headsign": "Wien Hbf",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:26",
+      "last": "20:26",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "at-grz-hbf",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "at-rj-gw-back",
+      "short": "RJ",
+      "mode": "rail",
+      "agency": "ÖBB",
+      "country": "AT",
+      "headsign": "Graz Hbf",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:26",
+      "last": "20:26",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "at-vie-hbf",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "at-west",
+      "short": "WB",
+      "mode": "rail",
+      "agency": "WESTbahn",
+      "country": "AT",
+      "headsign": "Salzburg Hbf",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:40",
+      "last": "20:40",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "at-vie-west",
+          "offsetMin": 0
+        },
+        {
+          "id": "at-lnz-hbf",
+          "offsetMin": 78
+        }
+      ]
+    },
+    {
+      "id": "at-west-back",
+      "short": "WB",
+      "mode": "rail",
+      "agency": "WESTbahn",
+      "country": "AT",
+      "headsign": "Wien Westbahnhof",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:40",
+      "last": "20:40",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "at-szg-hbf",
+          "offsetMin": 0
+        },
+        {
+          "id": "at-lnz-hbf",
+          "offsetMin": 72
+        }
+      ]
+    },
+    {
+      "id": "ch-ic1",
       "short": "IC 1",
       "mode": "rail",
       "agency": "SBB",
@@ -1538,7 +1888,7 @@
         7
       ],
       "first": "05:00",
-      "last": "23:00",
+      "last": "22:00",
       "headwayMin": 30,
       "stops": [
         {
@@ -1547,25 +1897,67 @@
         },
         {
           "id": "ch-zrh-hb",
-          "offsetMin": 20
+          "offsetMin": 26
         },
         {
           "id": "ch-ber",
-          "offsetMin": 77
+          "offsetMin": 85
         },
         {
           "id": "ch-lau",
-          "offsetMin": 130
+          "offsetMin": 152
         },
         {
           "id": "ch-gva",
-          "offsetMin": 177
+          "offsetMin": 188
         }
       ]
     },
     {
-      "id": "ch-ic8-zl",
-      "short": "IC 8",
+      "id": "ch-ic1-back",
+      "short": "IC 1",
+      "mode": "rail",
+      "agency": "SBB",
+      "country": "CH",
+      "headsign": "St. Gallen",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:00",
+      "last": "22:00",
+      "headwayMin": 30,
+      "stops": [
+        {
+          "id": "ch-gva",
+          "offsetMin": 0
+        },
+        {
+          "id": "ch-lau",
+          "offsetMin": 36
+        },
+        {
+          "id": "ch-ber",
+          "offsetMin": 103
+        },
+        {
+          "id": "ch-zrh-hb",
+          "offsetMin": 162
+        },
+        {
+          "id": "ch-wti",
+          "offsetMin": 188
+        }
+      ]
+    },
+    {
+      "id": "ch-ir15",
+      "short": "IR 15",
       "mode": "rail",
       "agency": "SBB",
       "country": "CH",
@@ -1579,18 +1971,56 @@
         6,
         7
       ],
-      "first": "05:30",
-      "last": "23:00",
+      "first": "05:20",
+      "last": "22:20",
       "headwayMin": 60,
       "stops": [
         {
-          "id": "ch-ber",
+          "id": "ch-lau",
           "offsetMin": 0
+        },
+        {
+          "id": "ch-ber",
+          "offsetMin": 66
         }
       ]
     },
     {
-      "id": "ch-ic3-zb",
+      "id": "ch-ir15-back",
+      "short": "IR 15",
+      "mode": "rail",
+      "agency": "SBB",
+      "country": "CH",
+      "headsign": "Genève-Aéroport",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:20",
+      "last": "22:20",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "ch-luz",
+          "offsetMin": 0
+        },
+        {
+          "id": "ch-ber",
+          "offsetMin": 61
+        },
+        {
+          "id": "ch-lau",
+          "offsetMin": 127
+        }
+      ]
+    },
+    {
+      "id": "ch-ic3",
       "short": "IC 3",
       "mode": "rail",
       "agency": "SBB",
@@ -1616,7 +2046,141 @@
       ]
     },
     {
-      "id": "fr-tgv-pl",
+      "id": "ch-ic3-back",
+      "short": "IC 3",
+      "mode": "rail",
+      "agency": "SBB",
+      "country": "CH",
+      "headsign": "Chur",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:45",
+      "last": "22:45",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "ch-bsl-sbb",
+          "offsetMin": 0
+        },
+        {
+          "id": "ch-zrh-hb",
+          "offsetMin": 53
+        }
+      ]
+    },
+    {
+      "id": "ch-ic2",
+      "short": "IC 2",
+      "mode": "rail",
+      "agency": "SBB",
+      "country": "CH",
+      "headsign": "Lugano",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:33",
+      "last": "21:33",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "ch-zrh-hb",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "ch-ic2-back",
+      "short": "IC 2",
+      "mode": "rail",
+      "agency": "SBB",
+      "country": "CH",
+      "headsign": "Zürich HB",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:33",
+      "last": "21:33",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "ch-lug",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "ch-ir27",
+      "short": "IR 27",
+      "mode": "rail",
+      "agency": "SBB",
+      "country": "CH",
+      "headsign": "Luzern",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:17",
+      "last": "23:17",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "ch-bsl-sbb",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "ch-ir27-back",
+      "short": "IR 27",
+      "mode": "rail",
+      "agency": "SBB",
+      "country": "CH",
+      "headsign": "Basel SBB",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:17",
+      "last": "23:17",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "ch-luz",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "fr-tgv-pm",
       "short": "TGV inOui",
       "mode": "rail",
       "agency": "SNCF",
@@ -1646,6 +2210,36 @@
       ]
     },
     {
+      "id": "fr-tgv-pm-back",
+      "short": "TGV inOui",
+      "mode": "rail",
+      "agency": "SNCF",
+      "country": "FR",
+      "headsign": "Paris Gare de Lyon",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:00",
+      "last": "20:00",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "fr-mrs-stc",
+          "offsetMin": 0
+        },
+        {
+          "id": "fr-lyo-pd",
+          "offsetMin": 104
+        }
+      ]
+    },
+    {
       "id": "fr-tgv-pb",
       "short": "TGV inOui",
       "mode": "rail",
@@ -1662,11 +2256,197 @@
         7
       ],
       "first": "06:30",
-      "last": "19:30",
+      "last": "20:00",
       "headwayMin": 90,
       "stops": [
         {
           "id": "fr-par-mont",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "fr-tgv-pb-back",
+      "short": "TGV inOui",
+      "mode": "rail",
+      "agency": "SNCF",
+      "country": "FR",
+      "headsign": "Paris Montparnasse",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:30",
+      "last": "20:00",
+      "headwayMin": 90,
+      "stops": [
+        {
+          "id": "fr-bod-sj",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "fr-tgv-ps",
+      "short": "TGV inOui",
+      "mode": "rail",
+      "agency": "SNCF",
+      "country": "FR",
+      "headsign": "Strasbourg",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:55",
+      "last": "19:55",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "fr-par-est",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "fr-tgv-ps-back",
+      "short": "TGV inOui",
+      "mode": "rail",
+      "agency": "SNCF",
+      "country": "FR",
+      "headsign": "Paris Gare de l'Est",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:55",
+      "last": "19:55",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "fr-sxb",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "fr-eurostar",
+      "short": "Eurostar",
+      "mode": "rail",
+      "agency": "Eurostar",
+      "country": "FR",
+      "headsign": "London St Pancras",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "07:10",
+      "last": "20:10",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "fr-par-nord",
+          "offsetMin": 0
+        },
+        {
+          "id": "fr-lil-eur",
+          "offsetMin": 62
+        }
+      ]
+    },
+    {
+      "id": "fr-eurostar-back",
+      "short": "Eurostar",
+      "mode": "rail",
+      "agency": "Eurostar",
+      "country": "FR",
+      "headsign": "Paris Gare du Nord",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "07:10",
+      "last": "20:10",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "fr-lil-eur",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "fr-rer-a",
+      "short": "RER A",
+      "mode": "rail",
+      "agency": "RATP",
+      "country": "FR",
+      "headsign": "Marne-la-Vallée Chessy",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:15",
+      "last": "00:15",
+      "headwayMin": 10,
+      "stops": [
+        {
+          "id": "fr-par-chatelet",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "fr-ligne-j",
+      "short": "Ligne J",
+      "mode": "rail",
+      "agency": "Transilien",
+      "country": "FR",
+      "headsign": "Mantes-la-Jolie",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:30",
+      "last": "00:00",
+      "headwayMin": 15,
+      "stops": [
+        {
+          "id": "fr-par-stl",
           "offsetMin": 0
         }
       ]
@@ -1687,22 +2467,96 @@
         6,
         7
       ],
-      "first": "06:00",
-      "last": "20:00",
+      "first": "06:15",
+      "last": "19:00",
       "headwayMin": 30,
       "stops": [
         {
           "id": "gb-lon-kgx",
           "offsetMin": 0
-        },
-        {
-          "id": "gb-lds",
-          "offsetMin": 135
         }
       ]
     },
     {
-      "id": "gb-avanti",
+      "id": "gb-lner-ke-back",
+      "short": "LNER",
+      "mode": "rail",
+      "agency": "LNER",
+      "country": "GB",
+      "headsign": "London King's Cross",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:15",
+      "last": "19:00",
+      "headwayMin": 30,
+      "stops": [
+        {
+          "id": "gb-edi-wav",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "gb-lner-kl",
+      "short": "LNER",
+      "mode": "rail",
+      "agency": "LNER",
+      "country": "GB",
+      "headsign": "Leeds",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:33",
+      "last": "21:33",
+      "headwayMin": 30,
+      "stops": [
+        {
+          "id": "gb-lon-kgx",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "gb-lner-kl-back",
+      "short": "LNER",
+      "mode": "rail",
+      "agency": "LNER",
+      "country": "GB",
+      "headsign": "London King's Cross",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:33",
+      "last": "21:33",
+      "headwayMin": 30,
+      "stops": [
+        {
+          "id": "gb-lds",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "gb-avanti-g",
       "short": "Avanti West Coast",
       "mode": "rail",
       "agency": "Avanti West Coast",
@@ -1717,21 +2571,195 @@
         6,
         7
       ],
-      "first": "06:00",
-      "last": "19:00",
+      "first": "06:30",
+      "last": "18:30",
       "headwayMin": 60,
       "stops": [
         {
           "id": "gb-lon-eus",
           "offsetMin": 0
-        },
+        }
+      ]
+    },
+    {
+      "id": "gb-avanti-g-back",
+      "short": "Avanti West Coast",
+      "mode": "rail",
+      "agency": "Avanti West Coast",
+      "country": "GB",
+      "headsign": "London Euston",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:30",
+      "last": "18:30",
+      "headwayMin": 60,
+      "stops": [
         {
-          "id": "gb-bhm-new",
-          "offsetMin": 85
-        },
+          "id": "gb-gla-cen",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "gb-avanti-m",
+      "short": "Avanti West Coast",
+      "mode": "rail",
+      "agency": "Avanti West Coast",
+      "country": "GB",
+      "headsign": "Manchester Piccadilly",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:20",
+      "last": "21:00",
+      "headwayMin": 20,
+      "stops": [
+        {
+          "id": "gb-lon-eus",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "gb-avanti-m-back",
+      "short": "Avanti West Coast",
+      "mode": "rail",
+      "agency": "Avanti West Coast",
+      "country": "GB",
+      "headsign": "London Euston",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:20",
+      "last": "21:00",
+      "headwayMin": 20,
+      "stops": [
         {
           "id": "gb-man-pic",
-          "offsetMin": 125
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "gb-avanti-b",
+      "short": "Avanti West Coast",
+      "mode": "rail",
+      "agency": "Avanti West Coast",
+      "country": "GB",
+      "headsign": "Birmingham New Street",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:03",
+      "last": "21:43",
+      "headwayMin": 20,
+      "stops": [
+        {
+          "id": "gb-lon-eus",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "gb-avanti-b-back",
+      "short": "Avanti West Coast",
+      "mode": "rail",
+      "agency": "Avanti West Coast",
+      "country": "GB",
+      "headsign": "London Euston",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:03",
+      "last": "21:43",
+      "headwayMin": 20,
+      "stops": [
+        {
+          "id": "gb-bhm-new",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "gb-tpe",
+      "short": "TransPennine Express",
+      "mode": "rail",
+      "agency": "TransPennine Express",
+      "country": "GB",
+      "headsign": "Leeds",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:55",
+      "last": "22:25",
+      "headwayMin": 30,
+      "stops": [
+        {
+          "id": "gb-man-pic",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "gb-tpe-back",
+      "short": "TransPennine Express",
+      "mode": "rail",
+      "agency": "TransPennine Express",
+      "country": "GB",
+      "headsign": "Manchester Piccadilly",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:55",
+      "last": "22:25",
+      "headwayMin": 30,
+      "stops": [
+        {
+          "id": "gb-lds",
+          "offsetMin": 0
         }
       ]
     },
@@ -1762,8 +2790,86 @@
       ]
     },
     {
-      "id": "no-vy-bo",
-      "short": "R20",
+      "id": "gb-swr",
+      "short": "SWR",
+      "mode": "rail",
+      "agency": "South Western Railway",
+      "country": "GB",
+      "headsign": "Portsmouth Harbour",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:30",
+      "last": "23:30",
+      "headwayMin": 30,
+      "stops": [
+        {
+          "id": "gb-lon-wat",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "gb-se-hs",
+      "short": "Southeastern",
+      "mode": "rail",
+      "agency": "Southeastern",
+      "country": "GB",
+      "headsign": "Margate",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:12",
+      "last": "22:42",
+      "headwayMin": 30,
+      "stops": [
+        {
+          "id": "gb-lon-stp",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "gb-ga",
+      "short": "Greater Anglia",
+      "mode": "rail",
+      "agency": "Greater Anglia",
+      "country": "GB",
+      "headsign": "Norwich",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:00",
+      "last": "22:30",
+      "headwayMin": 30,
+      "stops": [
+        {
+          "id": "gb-lon-liv",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "no-f4",
+      "short": "F4",
       "mode": "rail",
       "agency": "Vy",
       "country": "NO",
@@ -1777,9 +2883,9 @@
         6,
         7
       ],
-      "first": "06:30",
-      "last": "22:30",
-      "headwayMin": 120,
+      "first": "06:25",
+      "last": "15:43",
+      "headwayMin": 186,
       "stops": [
         {
           "id": "no-osl-s",
@@ -1788,7 +2894,137 @@
       ]
     },
     {
-      "id": "no-fly-gardermoen",
+      "id": "no-f4-back",
+      "short": "F4",
+      "mode": "rail",
+      "agency": "Vy",
+      "country": "NO",
+      "headsign": "Oslo S",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:25",
+      "last": "15:43",
+      "headwayMin": 186,
+      "stops": [
+        {
+          "id": "no-bgo",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "no-f6",
+      "short": "F6",
+      "mode": "rail",
+      "agency": "SJ Nord",
+      "country": "NO",
+      "headsign": "Trondheim S",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "08:02",
+      "last": "16:02",
+      "headwayMin": 240,
+      "stops": [
+        {
+          "id": "no-osl-s",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "no-f6-back",
+      "short": "F6",
+      "mode": "rail",
+      "agency": "SJ Nord",
+      "country": "NO",
+      "headsign": "Oslo S",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "08:02",
+      "last": "16:02",
+      "headwayMin": 240,
+      "stops": [
+        {
+          "id": "no-trd-s",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "no-f5",
+      "short": "F5",
+      "mode": "rail",
+      "agency": "Go-Ahead Nordic",
+      "country": "NO",
+      "headsign": "Stavanger stasjon",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "07:25",
+      "last": "15:25",
+      "headwayMin": 240,
+      "stops": [
+        {
+          "id": "no-osl-s",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "no-f5-back",
+      "short": "F5",
+      "mode": "rail",
+      "agency": "Go-Ahead Nordic",
+      "country": "NO",
+      "headsign": "Oslo S",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "07:25",
+      "last": "15:25",
+      "headwayMin": 240,
+      "stops": [
+        {
+          "id": "no-svg",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "no-fly1",
       "short": "FLY1",
       "mode": "rail",
       "agency": "Flytoget",
@@ -1803,23 +3039,61 @@
         6,
         7
       ],
-      "first": "04:40",
-      "last": "00:10",
+      "first": "04:36",
+      "last": "00:06",
       "headwayMin": 10,
       "stops": [
         {
-          "id": "no-osl-s",
+          "id": "no-osl-nat",
           "offsetMin": 0
+        },
+        {
+          "id": "no-osl-s",
+          "offsetMin": 4
         }
       ]
     },
     {
-      "id": "se-sj-gs",
+      "id": "no-fly1-back",
+      "short": "FLY1",
+      "mode": "rail",
+      "agency": "Flytoget",
+      "country": "NO",
+      "headsign": "Drammen",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "04:36",
+      "last": "00:06",
+      "headwayMin": 10,
+      "stops": [
+        {
+          "id": "no-osl-gardermoen",
+          "offsetMin": 0
+        },
+        {
+          "id": "no-osl-s",
+          "offsetMin": 19
+        },
+        {
+          "id": "no-osl-nat",
+          "offsetMin": 23
+        }
+      ]
+    },
+    {
+      "id": "se-sj-sg",
       "short": "SJ Snabbtåg",
       "mode": "rail",
       "agency": "SJ",
       "country": "SE",
-      "headsign": "Göteborg Central",
+      "headsign": "Göteborg Centralstation",
       "days": [
         1,
         2,
@@ -1840,10 +3114,36 @@
       ]
     },
     {
-      "id": "se-oresund",
-      "short": "Öresundståg",
+      "id": "se-sj-sg-back",
+      "short": "SJ Snabbtåg",
       "mode": "rail",
-      "agency": "Skånetrafiken",
+      "agency": "SJ",
+      "country": "SE",
+      "headsign": "Stockholm Centralstation",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:00",
+      "last": "20:00",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "se-got-c",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "se-sj-sm",
+      "short": "SJ Snabbtåg",
+      "mode": "rail",
+      "agency": "SJ",
       "country": "SE",
       "headsign": "Malmö Centralstation",
       "days": [
@@ -1855,12 +3155,158 @@
         6,
         7
       ],
-      "first": "05:30",
-      "last": "23:30",
+      "first": "06:21",
+      "last": "18:21",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "se-sto-c",
+          "offsetMin": 0
+        },
+        {
+          "id": "se-lnd-c",
+          "offsetMin": 252
+        }
+      ]
+    },
+    {
+      "id": "se-sj-sm-back",
+      "short": "SJ Snabbtåg",
+      "mode": "rail",
+      "agency": "SJ",
+      "country": "SE",
+      "headsign": "Stockholm Centralstation",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:21",
+      "last": "18:21",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "se-mmx-c",
+          "offsetMin": 0
+        },
+        {
+          "id": "se-lnd-c",
+          "offsetMin": 15
+        }
+      ]
+    },
+    {
+      "id": "se-oresund",
+      "short": "Öresundståg",
+      "mode": "rail",
+      "agency": "Öresundståg",
+      "country": "SE",
+      "headsign": "Malmö Centralstation",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:40",
+      "last": "20:40",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "se-got-c",
+          "offsetMin": 0
+        },
+        {
+          "id": "se-lnd-c",
+          "offsetMin": 190
+        }
+      ]
+    },
+    {
+      "id": "se-oresund-back",
+      "short": "Öresundståg",
+      "mode": "rail",
+      "agency": "Öresundståg",
+      "country": "SE",
+      "headsign": "Göteborg Centralstation",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:40",
+      "last": "20:40",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "se-mmx-c",
+          "offsetMin": 0
+        },
+        {
+          "id": "se-lnd-c",
+          "offsetMin": 13
+        }
+      ]
+    },
+    {
+      "id": "se-malartag",
+      "short": "Mälartåg",
+      "mode": "rail",
+      "agency": "Mälartåg",
+      "country": "SE",
+      "headsign": "Stockholm Centralstation",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:09",
+      "last": "23:09",
       "headwayMin": 30,
       "stops": [
         {
-          "id": "se-lnd-c",
+          "id": "se-upp-c",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "se-malartag-back",
+      "short": "Mälartåg",
+      "mode": "rail",
+      "agency": "Mälartåg",
+      "country": "SE",
+      "headsign": "Uppsala Centralstation",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:09",
+      "last": "23:09",
+      "headwayMin": 30,
+      "stops": [
+        {
+          "id": "se-sto-c",
           "offsetMin": 0
         }
       ]
@@ -1892,12 +3338,12 @@
       ]
     },
     {
-      "id": "fi-ic-tre",
+      "id": "fi-ic-ho",
       "short": "IC",
       "mode": "rail",
       "agency": "VR",
       "country": "FI",
-      "headsign": "Tampere",
+      "headsign": "Oulu",
       "days": [
         1,
         2,
@@ -1907,12 +3353,98 @@
         6,
         7
       ],
-      "first": "06:00",
-      "last": "22:00",
+      "first": "06:24",
+      "last": "17:24",
+      "headwayMin": 120,
+      "stops": [
+        {
+          "id": "fi-hel-rata",
+          "offsetMin": 0
+        },
+        {
+          "id": "fi-tre",
+          "offsetMin": 95
+        }
+      ]
+    },
+    {
+      "id": "fi-ic-ho-back",
+      "short": "IC",
+      "mode": "rail",
+      "agency": "VR",
+      "country": "FI",
+      "headsign": "Helsinki Central Railway Station",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:24",
+      "last": "17:24",
+      "headwayMin": 120,
+      "stops": [
+        {
+          "id": "fi-oul",
+          "offsetMin": 0
+        },
+        {
+          "id": "fi-tre",
+          "offsetMin": 250
+        }
+      ]
+    },
+    {
+      "id": "fi-ic-ht",
+      "short": "IC",
+      "mode": "rail",
+      "agency": "VR",
+      "country": "FI",
+      "headsign": "Turku Central",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:37",
+      "last": "21:37",
       "headwayMin": 60,
       "stops": [
         {
           "id": "fi-hel-rata",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "fi-ic-ht-back",
+      "short": "IC",
+      "mode": "rail",
+      "agency": "VR",
+      "country": "FI",
+      "headsign": "Helsinki Central Railway Station",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:37",
+      "last": "21:37",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "fi-tku",
           "offsetMin": 0
         }
       ]
@@ -1970,6 +3502,32 @@
       ]
     },
     {
+      "id": "fi-p-airport-back",
+      "short": "P",
+      "mode": "rail",
+      "agency": "HSL",
+      "country": "FI",
+      "headsign": "Helsinki Central Railway Station",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "04:30",
+      "last": "00:30",
+      "headwayMin": 10,
+      "stops": [
+        {
+          "id": "fi-hel-airport",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
       "id": "nl-ic-ar",
       "short": "IC",
       "mode": "rail",
@@ -1999,17 +3557,17 @@
         },
         {
           "id": "nl-gvc",
-          "offsetMin": 35
+          "offsetMin": 45
         }
       ]
     },
     {
-      "id": "nl-ic-au",
+      "id": "nl-ic-ar-back",
       "short": "IC",
       "mode": "rail",
       "agency": "NS",
       "country": "NL",
-      "headsign": "Utrecht Centraal",
+      "headsign": "Amsterdam Centraal",
       "days": [
         1,
         2,
@@ -2021,11 +3579,79 @@
       ],
       "first": "05:30",
       "last": "00:30",
+      "headwayMin": 15,
+      "stops": [
+        {
+          "id": "nl-rtd-cs",
+          "offsetMin": 0
+        },
+        {
+          "id": "nl-gvc",
+          "offsetMin": 25
+        },
+        {
+          "id": "nl-shl",
+          "offsetMin": 55
+        }
+      ]
+    },
+    {
+      "id": "nl-ic-ae",
+      "short": "IC",
+      "mode": "rail",
+      "agency": "NS",
+      "country": "NL",
+      "headsign": "Eindhoven Centraal",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:40",
+      "last": "23:40",
       "headwayMin": 10,
       "stops": [
         {
           "id": "nl-ams-cs",
           "offsetMin": 0
+        },
+        {
+          "id": "nl-ut-cs",
+          "offsetMin": 27
+        }
+      ]
+    },
+    {
+      "id": "nl-ic-ae-back",
+      "short": "IC",
+      "mode": "rail",
+      "agency": "NS",
+      "country": "NL",
+      "headsign": "Amsterdam Centraal",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:40",
+      "last": "23:40",
+      "headwayMin": 10,
+      "stops": [
+        {
+          "id": "nl-ehv",
+          "offsetMin": 0
+        },
+        {
+          "id": "nl-ut-cs",
+          "offsetMin": 50
         }
       ]
     },
@@ -2041,7 +3667,9 @@
         2,
         3,
         4,
-        5
+        5,
+        6,
+        7
       ],
       "first": "06:00",
       "last": "18:00",
@@ -2057,7 +3685,41 @@
         },
         {
           "id": "us-phl-30th",
-          "offsetMin": 280
+          "offsetMin": 285
+        }
+      ]
+    },
+    {
+      "id": "us-acela-back",
+      "short": "Acela",
+      "mode": "rail",
+      "agency": "Amtrak",
+      "country": "US",
+      "headsign": "Boston South Station",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:00",
+      "last": "18:00",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "us-was-union",
+          "offsetMin": 0
+        },
+        {
+          "id": "us-phl-30th",
+          "offsetMin": 115
+        },
+        {
+          "id": "us-nyc-penn",
+          "offsetMin": 185
         }
       ]
     },
@@ -2083,6 +3745,32 @@
       "stops": [
         {
           "id": "us-nyc-penn",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "us-mnr-hudson",
+      "short": "Hudson Line",
+      "mode": "rail",
+      "agency": "MTA Metro-North",
+      "country": "US",
+      "headsign": "Poughkeepsie",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:45",
+      "last": "23:45",
+      "headwayMin": 30,
+      "stops": [
+        {
+          "id": "us-nyc-gct",
           "offsetMin": 0
         }
       ]
@@ -2114,6 +3802,162 @@
       ]
     },
     {
+      "id": "us-hiawatha",
+      "short": "Hiawatha",
+      "mode": "rail",
+      "agency": "Amtrak",
+      "country": "US",
+      "headsign": "Milwaukee",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:10",
+      "last": "20:05",
+      "headwayMin": 120,
+      "stops": [
+        {
+          "id": "us-chi-union",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "us-surfliner",
+      "short": "Pacific Surfliner",
+      "mode": "rail",
+      "agency": "Amtrak",
+      "country": "US",
+      "headsign": "San Diego",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:00",
+      "last": "21:00",
+      "headwayMin": 90,
+      "stops": [
+        {
+          "id": "us-lax-union",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "us-caltrain",
+      "short": "Caltrain",
+      "mode": "rail",
+      "agency": "Caltrain",
+      "country": "US",
+      "headsign": "San Jose Diridon",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:00",
+      "last": "23:30",
+      "headwayMin": 30,
+      "stops": [
+        {
+          "id": "us-sfo-4th",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "us-cascades",
+      "short": "Amtrak Cascades",
+      "mode": "rail",
+      "agency": "Amtrak",
+      "country": "US",
+      "headsign": "Portland Union Station",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "07:25",
+      "last": "18:10",
+      "headwayMin": 215,
+      "stops": [
+        {
+          "id": "us-sea-king",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "us-cascades-back",
+      "short": "Amtrak Cascades",
+      "mode": "rail",
+      "agency": "Amtrak",
+      "country": "US",
+      "headsign": "Seattle King Street Station",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "07:25",
+      "last": "18:10",
+      "headwayMin": 215,
+      "stops": [
+        {
+          "id": "us-pdx-union",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "us-marta-red",
+      "short": "Red Line",
+      "mode": "metro",
+      "agency": "MARTA",
+      "country": "US",
+      "headsign": "North Springs",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:00",
+      "last": "00:30",
+      "headwayMin": 12,
+      "stops": [
+        {
+          "id": "us-atl-fivepoints",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
       "id": "jp-nozomi",
       "short": "Nozomi",
       "mode": "rail",
@@ -2138,16 +3982,102 @@
           "offsetMin": 0
         },
         {
-          "id": "jp-yokohama",
-          "offsetMin": 17
-        },
-        {
           "id": "jp-nagoya",
-          "offsetMin": 100
+          "offsetMin": 96
         },
         {
           "id": "jp-kyoto",
-          "offsetMin": 134
+          "offsetMin": 131
+        }
+      ]
+    },
+    {
+      "id": "jp-nozomi-back",
+      "short": "Nozomi",
+      "mode": "rail",
+      "agency": "JR Central",
+      "country": "JP",
+      "headsign": "Tokyo",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:00",
+      "last": "21:00",
+      "headwayMin": 10,
+      "stops": [
+        {
+          "id": "jp-shin-osaka",
+          "offsetMin": 0
+        },
+        {
+          "id": "jp-kyoto",
+          "offsetMin": 15
+        },
+        {
+          "id": "jp-nagoya",
+          "offsetMin": 50
+        }
+      ]
+    },
+    {
+      "id": "jp-tokaido",
+      "short": "Tokaido Line",
+      "mode": "rail",
+      "agency": "JR East",
+      "country": "JP",
+      "headsign": "Odawara",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:20",
+      "last": "23:50",
+      "headwayMin": 10,
+      "stops": [
+        {
+          "id": "jp-tyo",
+          "offsetMin": 0
+        },
+        {
+          "id": "jp-yokohama",
+          "offsetMin": 26
+        }
+      ]
+    },
+    {
+      "id": "jp-tokaido-back",
+      "short": "Tokaido Line",
+      "mode": "rail",
+      "agency": "JR East",
+      "country": "JP",
+      "headsign": "Tokyo",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:20",
+      "last": "23:50",
+      "headwayMin": 10,
+      "stops": [
+        {
+          "id": "jp-yokohama",
+          "offsetMin": 0
         }
       ]
     },
@@ -2168,7 +4098,7 @@
         7
       ],
       "first": "04:50",
-      "last": "01:10",
+      "last": "00:30",
       "headwayMin": 4,
       "stops": [
         {
@@ -2181,7 +4111,101 @@
         },
         {
           "id": "jp-shinjuku",
-          "offsetMin": 24
+          "offsetMin": 33
+        }
+      ]
+    },
+    {
+      "id": "jp-yamanote-back",
+      "short": "Yamanote Line",
+      "mode": "rail",
+      "agency": "JR East",
+      "country": "JP",
+      "headsign": "Tokyo",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "04:50",
+      "last": "00:30",
+      "headwayMin": 4,
+      "stops": [
+        {
+          "id": "jp-shibuya",
+          "offsetMin": 0
+        },
+        {
+          "id": "jp-shinjuku",
+          "offsetMin": 7
+        },
+        {
+          "id": "jp-ueno",
+          "offsetMin": 32
+        }
+      ]
+    },
+    {
+      "id": "jp-kyoto-line",
+      "short": "Special Rapid",
+      "mode": "rail",
+      "agency": "JR West",
+      "country": "JP",
+      "headsign": "Kyoto",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:00",
+      "last": "23:00",
+      "headwayMin": 15,
+      "stops": [
+        {
+          "id": "jp-osaka-umeda",
+          "offsetMin": 0
+        },
+        {
+          "id": "jp-shin-osaka",
+          "offsetMin": 4
+        }
+      ]
+    },
+    {
+      "id": "jp-kyoto-line-back",
+      "short": "Special Rapid",
+      "mode": "rail",
+      "agency": "JR West",
+      "country": "JP",
+      "headsign": "Osaka / Umeda",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:00",
+      "last": "23:00",
+      "headwayMin": 15,
+      "stops": [
+        {
+          "id": "jp-kyoto",
+          "offsetMin": 0
+        },
+        {
+          "id": "jp-shin-osaka",
+          "offsetMin": 25
         }
       ]
     },
@@ -2216,6 +4240,58 @@
       ]
     },
     {
+      "id": "jp-sanyo-back",
+      "short": "Mizuho",
+      "mode": "rail",
+      "agency": "JR West",
+      "country": "JP",
+      "headsign": "Shin-Osaka",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:30",
+      "last": "20:30",
+      "headwayMin": 60,
+      "stops": [
+        {
+          "id": "jp-hakata",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "jp-airport",
+      "short": "Rapid Airport",
+      "mode": "rail",
+      "agency": "JR Hokkaido",
+      "country": "JP",
+      "headsign": "New Chitose Airport",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "06:00",
+      "last": "22:45",
+      "headwayMin": 12,
+      "stops": [
+        {
+          "id": "jp-sapporo",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
       "id": "au-t1",
       "short": "T1 North Shore",
       "mode": "rail",
@@ -2238,20 +4314,76 @@
         {
           "id": "au-syd-central",
           "offsetMin": 0
-        },
-        {
-          "id": "au-syd-circular",
-          "offsetMin": 8
         }
       ]
     },
     {
-      "id": "au-mel-city",
-      "short": "Sandringham",
+      "id": "au-t8",
+      "short": "T8 Airport & South",
+      "mode": "rail",
+      "agency": "Sydney Trains",
+      "country": "AU",
+      "headsign": "Macarthur",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:04",
+      "last": "23:49",
+      "headwayMin": 15,
+      "stops": [
+        {
+          "id": "au-syd-circular",
+          "offsetMin": 0
+        },
+        {
+          "id": "au-syd-central",
+          "offsetMin": 9
+        }
+      ]
+    },
+    {
+      "id": "au-t8-back",
+      "short": "T8 Airport & South",
+      "mode": "rail",
+      "agency": "Sydney Trains",
+      "country": "AU",
+      "headsign": "City Circle",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:04",
+      "last": "23:49",
+      "headwayMin": 15,
+      "stops": [
+        {
+          "id": "au-syd-central",
+          "offsetMin": 0
+        },
+        {
+          "id": "au-syd-circular",
+          "offsetMin": 9
+        }
+      ]
+    },
+    {
+      "id": "au-frankston",
+      "short": "Frankston",
       "mode": "rail",
       "agency": "Metro Trains Melbourne",
       "country": "AU",
-      "headsign": "Sandringham",
+      "headsign": "Frankston",
       "days": [
         1,
         2,
@@ -2263,7 +4395,7 @@
       ],
       "first": "05:00",
       "last": "23:50",
-      "headwayMin": 12,
+      "headwayMin": 10,
       "stops": [
         {
           "id": "au-mel-sx",
@@ -2271,7 +4403,115 @@
         },
         {
           "id": "au-mel-flinders",
-          "offsetMin": 5
+          "offsetMin": 4
+        }
+      ]
+    },
+    {
+      "id": "au-frankston-back",
+      "short": "Frankston",
+      "mode": "rail",
+      "agency": "Metro Trains Melbourne",
+      "country": "AU",
+      "headsign": "Williamstown",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:00",
+      "last": "23:50",
+      "headwayMin": 10,
+      "stops": [
+        {
+          "id": "au-mel-flinders",
+          "offsetMin": 0
+        },
+        {
+          "id": "au-mel-sx",
+          "offsetMin": 4
+        }
+      ]
+    },
+    {
+      "id": "au-airtrain",
+      "short": "Airport",
+      "mode": "rail",
+      "agency": "Queensland Rail",
+      "country": "AU",
+      "headsign": "Domestic Airport",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:04",
+      "last": "22:04",
+      "headwayMin": 30,
+      "stops": [
+        {
+          "id": "au-bne-roma",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "au-mandurah",
+      "short": "Mandurah Line",
+      "mode": "rail",
+      "agency": "Transperth",
+      "country": "AU",
+      "headsign": "Mandurah",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:10",
+      "last": "23:40",
+      "headwayMin": 15,
+      "stops": [
+        {
+          "id": "au-per",
+          "offsetMin": 0
+        }
+      ]
+    },
+    {
+      "id": "au-seaford",
+      "short": "Seaford",
+      "mode": "rail",
+      "agency": "Adelaide Metro",
+      "country": "AU",
+      "headsign": "Seaford",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "first": "05:30",
+      "last": "23:30",
+      "headwayMin": 30,
+      "stops": [
+        {
+          "id": "au-adl",
+          "offsetMin": 0
         }
       ]
     }
@@ -2387,13 +4627,13 @@
     },
     {
       "id": "ch-opentransportdata-gtfs",
-      "name": "Swiss timetable GTFS (Fahrplan 2025)",
+      "name": "Swiss timetable GTFS (one dataset per timetable year)",
       "country": "CH",
       "provider": "OpenTransportData.swiss",
       "license": "Open use (attribution)",
       "format": "GTFS",
       "realtime": false,
-      "url": "https://opentransportdata.swiss/en/dataset/timetable-2025-gtfs2020",
+      "url": "https://opendata.swiss/en/organization/oevch",
       "urlKind": "landing",
       "authRequired": false
     },
@@ -2537,7 +4777,7 @@
       "license": "CC0-1.0",
       "format": "GTFS",
       "realtime": false,
-      "url": "https://www.trafiklab.se/api/gtfs-sweden/",
+      "url": "https://www.trafiklab.se/api/gtfs-datasets/gtfs-sweden/",
       "urlKind": "landing",
       "authRequired": true
     },
@@ -2549,7 +4789,7 @@
       "license": "CC0-1.0",
       "format": "GTFS-RT",
       "realtime": true,
-      "url": "https://www.trafiklab.se/api/gtfs-sweden/gtfs-sverige-2/",
+      "url": "https://www.trafiklab.se/api/gtfs-datasets/gtfs-sweden/",
       "urlKind": "landing",
       "authRequired": true
     },

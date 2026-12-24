@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shadojus-transit-radar"
-version = "1.0.0"
+dynamic = ["version"]
 description = "Zero-dependency Python library and CLI for Open Transit Radar (offline seed & REST client)"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -29,6 +29,9 @@ shadojus-transit-radar = "shadojus_transit_radar.cli:main"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["shadojus_transit_radar*"]
+
+[tool.setuptools.dynamic]
+version = {attr = "shadojus_transit_radar._version.__version__"}
 
 [tool.setuptools.package-data]
 shadojus_transit_radar = ["seed.json"]

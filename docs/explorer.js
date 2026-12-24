@@ -14,7 +14,7 @@
   const FIXTURE = {
     schema: 'open-transit-radar/seed@1',
     generatedAt: '2026-01-01T00:00:00Z',
-    license: 'CC0-1.0',
+    license: 'MIT',
     stops: [
       { id: 'de-ber-hbf', name: 'Berlin Hauptbahnhof', city: 'Berlin', country: 'DE', lat: 52.525, lng: 13.369, modes: ['rail', 'metro', 'tram', 'bus'], tz: 'Europe/Berlin' },
       { id: 'ch-zrh-hb', name: 'Zürich HB', city: 'Zürich', country: 'CH', lat: 47.378, lng: 8.540, modes: ['rail', 'tram', 'bus'], tz: 'Europe/Zurich', uic: '8503000' },
@@ -41,7 +41,7 @@
   }
 
   function haversineKm(lat1, lng1, lat2, lng2) {
-    const R = 6371;
+    const R = 6371.0088;
     const toRad = d => (d * Math.PI) / 180;
     const dLat = toRad(lat2 - lat1);
     const dLng = toRad(lng2 - lng1);
@@ -207,7 +207,7 @@
       const lineObj = c.serviceJourney && c.serviceJourney.line;
       const delay = Math.round((new Date(c.expectedDepartureTime) - new Date(c.aimedDepartureTime)) / 60000);
       return {
-        time: formatTimeInTz(c.expectedDepartureTime, tz),
+        time: formatTimeInTz(c.expectedDepartureTime || c.aimedDepartureTime, tz),
         line: String((lineObj && lineObj.publicCode) || '—').slice(0, 10),
         headsign: String((c.destinationDisplay && c.destinationDisplay.frontText) || '—'),
         mode: mapEnturMode(lineObj && lineObj.transportMode),
@@ -319,12 +319,20 @@
     }
   }
 
+  // Live sources: Entur for Norway, the Swiss stationboard for Swiss stops (a UIC code alone is not enough)
+  function liveSource(stop) {
+    if (stop && stop.entur) return 'entur';
+    if (stop && stop.uic && stop.country === 'CH') return 'ch';
+    return null;
+  }
+
   async function fetchLiveDepartures(stop, fetchImpl = typeof fetch === 'function' ? fetch : null) {
-    if (!fetchImpl || (!stop.uic && !stop.entur)) return null;
+    const source = liveSource(stop);
+    if (!fetchImpl || !source) return null;
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), 10000) : null;
     try {
-      if (stop.uic) {
+      if (source === 'ch') {
         const url = `https://transport.opendata.ch/v1/stationboard?id=${encodeURIComponent(stop.uic)}&limit=12`;
         const res = await fetchImpl(url, { signal: ctrl ? ctrl.signal : undefined });
         if (!res.ok) return null;
@@ -332,7 +340,7 @@
         const rows = normalizeOpendataCh(json, stop.tz);
         return rows.length ? { source: 'LIVE (opendata.ch)', rows } : null;
       }
-      if (stop.entur) {
+      if (source === 'entur') {
         const safeId = String(stop.entur).replace(/[^A-Za-z0-9:_-]/g, '');
         const query = `{ stopPlace(id:"${safeId}") { estimatedCalls(numberOfDepartures:12){ aimedDepartureTime expectedDepartureTime destinationDisplay{frontText} serviceJourney{line{publicCode transportMode}} } } }`;
         const res = await fetchImpl('https://api.entur.io/journey-planner/v3/graphql', {
@@ -357,6 +365,31 @@
     }
   }
 
+  function buildSnippets(stop) {
+    const lat = stop ? stop.lat.toFixed(4) : '52.52';
+    const lng = stop ? stop.lng.toFixed(4) : '13.405';
+    const id = stop ? stop.id : 'de-ber-hbf';
+    const live = liveSource(stop) ? ' --live' : '';
+    return [
+      {
+        title: 'CLI (Node 22.5+)',
+        code: `git clone https://github.com/Shadojus/open-transit-radar.git\ncd open-transit-radar\nnode src/cli.mjs near ${lat} ${lng}\nnode src/cli.mjs departures ${id}${live}`
+      },
+      {
+        title: 'REST API (curl)',
+        code: `node src/cli.mjs serve --port 8787 &\ncurl "http://127.0.0.1:8787/v1/stops/near?lat=${lat}&lng=${lng}&limit=10"\ncurl "http://127.0.0.1:8787/v1/stops/${id}/departures?limit=5${live ? '&live=true' : ''}"`
+      },
+      {
+        title: 'MCP Server Config (JSON)',
+        code: JSON.stringify({ mcpServers: { 'open-transit-radar': { command: 'node', args: ['/path/to/open-transit-radar/src/cli.mjs', '--mcp'] } } }, null, 2)
+      },
+      {
+        title: 'Python (pip install ./python)',
+        code: `from shadojus_transit_radar import stops_near, departures\n\nfor hub in stops_near(${lat}, ${lng}, limit=5):\n    print(hub["name"], hub["distanceKm"])\n\nfor dep in departures("${id}", limit=5):\n    print(dep["scheduledLocal"], dep["line"], dep["headsign"])`
+      }
+    ];
+  }
+
   // Export pure functions for Node verification
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
@@ -373,6 +406,8 @@
       isSafeHttpUrl,
       clampView,
       zoomView,
+      liveSource,
+      buildSnippets,
       fetchLiveDepartures
     };
   }
@@ -855,7 +890,7 @@
     state.updatedAt = Date.now();
     const sched = computeScheduledDepartures(stop, state.data.lines, new Date(), 12);
 
-    if (stop.uic || stop.entur) {
+    if (liveSource(stop)) {
       if (first) renderBoard(stop, sched, 'CHECKING LIVE…', false);
       const live = await fetchLiveDepartures(stop);
       if (seq !== state.reqSeq) return;
@@ -864,7 +899,7 @@
         return;
       }
     }
-    renderBoard(stop, sched, stop.uic || stop.entur ? 'SAMPLE (LIVE UNAVAILABLE)' : 'SAMPLE SCHEDULE', false);
+    renderBoard(stop, sched, liveSource(stop) ? 'SAMPLE (LIVE UNAVAILABLE)' : 'SAMPLE SCHEDULE', false);
   }
 
   // Keep the board current while someone is looking at it
@@ -930,26 +965,7 @@
   }
 
   function renderSnippets(stop) {
-    const lat = stop ? stop.lat.toFixed(4) : '52.52';
-    const lng = stop ? stop.lng.toFixed(4) : '13.405';
-    const items = [
-      {
-        title: 'CLI (Node 22.5+)',
-        code: `git clone https://github.com/Shadojus/open-transit-radar.git\ncd open-transit-radar\nnode src/cli.mjs near ${lat} ${lng}`
-      },
-      {
-        title: 'REST API (curl)',
-        code: `curl "http://localhost:8787/v1/stops/near?lat=${lat}&lng=${lng}&limit=10"`
-      },
-      {
-        title: 'MCP Server Config (JSON)',
-        code: JSON.stringify({ command: 'node', args: ['/path/to/open-transit-radar/src/cli.mjs', '--mcp'] }, null, 2)
-      },
-      {
-        title: 'Python SDK',
-        code: `from shadojus_transit_radar import stops_near\n\nfor hub in stops_near(${lat}, ${lng}, limit=5):\n    print(hub["name"], hub["distance_km"])`
-      }
-    ];
+    const items = buildSnippets(stop);
 
     const box = $('snips');
     box.innerHTML = '';
@@ -1029,7 +1045,7 @@
     $('meta').textContent =
       `${data.stops.length} hubs · ${(data.lines || []).length} lines · ${(data.feeds || []).length} feeds` +
       (usingFallback ? ' (fixture)' : ` · ${data.schema || 'seed'}`);
-    $('lic').textContent = `Data license: ${data.license || 'CC0-1.0'}`;
+    $('lic').textContent = `Hub and line data: ${data.license || 'MIT'}; listed feeds keep their own licences`;
 
     initFilters();
     applyStopFilters();
@@ -1037,7 +1053,7 @@
     renderSnippets(null);
 
     if (data.stops.length) {
-      const preferred = data.stops.find(s => s.uic) || data.stops[0];
+      const preferred = data.stops.find(liveSource) || data.stops[0];
       selectStop(preferred.id);
     }
     setInterval(refreshBoard, 5000);
