@@ -95,22 +95,84 @@
       "attribution": "NDOV / OVapi (CC0-1.0)"
     },
     {
-      "id": "us-agencies",
-      "name": "US Open Transit Agencies (MTA, MBTA, CTA, BART, KCM, WMATA)",
+      "id": "mta-us",
+      "name": "Metropolitan Transportation Authority (MTA), New York",
       "region": "US",
-      "license": "Agency Open Data Terms",
-      "url": "https://mobilitydatabase.org/",
+      "license": "MTA Terms and Conditions for data feeds",
+      "licenseUrl": "https://www.mta.info/developers/terms-and-conditions",
+      "url": "https://www.mta.info/developers",
       "formats": ["GTFS", "GTFS-RT"],
-      "attribution": "MTA, MBTA, CTA, BART, King County Metro, WMATA"
+      "attribution": "Data obtained from the Metropolitan Transportation Authority (MTA)"
+    },
+    {
+      "id": "mbta-us",
+      "name": "Massachusetts Bay Transportation Authority (MBTA), Boston",
+      "region": "US",
+      "license": "MassDOT Developers License Agreement (acknowledgement required)",
+      "licenseUrl": "https://www.mass.gov/doc/developers-license-agreement-11132009/download",
+      "url": "https://www.mbta.com/developers",
+      "formats": ["GTFS", "GTFS-RT"],
+      "attribution": "Data provided by the Massachusetts Department of Transportation (MassDOT / MBTA)"
+    },
+    {
+      "id": "cta-us",
+      "name": "Chicago Transit Authority (CTA)",
+      "region": "US",
+      "license": "CTA Developer License Agreement and Terms of Use (rider information and public transport only)",
+      "licenseUrl": "https://www.transitchicago.com/developers/terms/",
+      "url": "https://www.transitchicago.com/developers/",
+      "formats": ["GTFS"],
+      "attribution": "Data provided by Chicago Transit Authority"
+    },
+    {
+      "id": "bart-us",
+      "name": "Bay Area Rapid Transit (BART), San Francisco",
+      "region": "US",
+      "license": "BART Developer License Agreement",
+      "licenseUrl": "https://www.bart.gov/schedules/developers/developer-license-agreement",
+      "url": "https://www.bart.gov/schedules/developers",
+      "formats": ["GTFS"],
+      "attribution": "Data provided by San Francisco Bay Area Rapid Transit District (BART)"
+    },
+    {
+      "id": "kcm-us",
+      "name": "King County Metro, Seattle",
+      "region": "US",
+      "license": "King County Transit Data Terms of Use (legend required)",
+      "licenseUrl": "https://kingcounty.gov/en/dept/metro/rider-tools/mobile-and-web-apps",
+      "url": "https://kingcounty.gov/en/dept/metro/rider-tools/mobile-and-web-apps",
+      "formats": ["GTFS"],
+      "attribution": "Transit scheduling, geographic, and real-time data provided by permission of King County"
+    },
+    {
+      "id": "wmata-us",
+      "name": "Washington Metropolitan Area Transit Authority (WMATA)",
+      "region": "US",
+      "license": "WMATA Transit Data Terms of Use (no resale or own API without written authorisation)",
+      "licenseUrl": "https://developer.wmata.com/license",
+      "url": "https://developer.wmata.com/",
+      "formats": ["API"],
+      "attribution": "Data provided by WMATA"
     },
     {
       "id": "gtfs-jp",
-      "name": "GTFS-JP Data Repository & ODPT Japan",
+      "name": "GTFS Data Repository Japan (GTFS-JP)",
       "region": "JP",
-      "license": "CC-BY-4.0 / Per dataset",
-      "url": "https://www.gtfs-data.jp/",
-      "formats": ["GTFS", "API"],
-      "attribution": "gtfs-data.jp / ODPT"
+      "license": "CC BY 4.0, CC BY 2.1 JP or CC0 1.0, stated for each feed",
+      "licenseUrl": "https://api.gtfs-data.jp/v2/files",
+      "url": "https://gtfs-data.jp/",
+      "formats": ["GTFS", "GTFS-RT"],
+      "attribution": "gtfs-data.jp and the operator named with each feed"
+    },
+    {
+      "id": "odpt-jp",
+      "name": "Public Transportation Open Data Center (ODPT) Japan",
+      "region": "JP",
+      "license": "Public Transportation Open Data Basic License or CC BY 4.0 (few: Public Data License 1.0, CC0 1.0, ODPT Challenge Limited License), stated for each entry",
+      "licenseUrl": "https://ckan.odpt.org/dataset",
+      "url": "https://www.odpt.org/",
+      "formats": ["GTFS", "GTFS-RT", "API"],
+      "attribution": "Public Transportation Open Data Center (ODPT) and the operator named with each entry"
     },
     {
       "id": "au-agencies",
