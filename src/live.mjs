@@ -273,9 +273,11 @@ export async function fetchSwissStationboard(
       const depRaw = item?.stop?.departure;
       const progRaw = item?.stop?.prognosis?.departure;
       const scheduled = toUtcIso(depRaw);
+      const expectedProg = toUtcIso(progRaw);
       const delayMin = typeof item?.stop?.delay === "number" && Number.isFinite(item.stop.delay) ? item.stop.delay : null;
       // The API often reports a delay in minutes without a forecast time
-      const shifted = !progRaw && scheduled && delayMin ? new Date(new Date(scheduled).getTime() + delayMin * 60_000) : null;
+      const shiftedMs = !expectedProg && scheduled && delayMin ? new Date(scheduled).getTime() + delayMin * 60_000 : NaN;
+      const shifted = Number.isFinite(shiftedMs) && Math.abs(shiftedMs) <= 8.64e15 ? new Date(shiftedMs) : null;
       const scheduledLocal = toLocalHm(depRaw);
       const cat = cleanText(item?.category);
       const num = cleanText(item?.number);
@@ -288,13 +290,13 @@ export async function fetchSwissStationboard(
         mode: normalizeMode(cat),
         headsign: cleanText(item?.to),
         scheduled,
-        expected: toUtcIso(progRaw) || (shifted ? shifted.toISOString() : null),
+        expected: expectedProg || (shifted ? shifted.toISOString() : null),
         scheduledLocal,
         expectedLocal: toLocalHm(progRaw) || (shifted && scheduledLocal ? shiftHm(scheduledLocal, delayMin) : null),
-        delaySec: delayMin !== null ? delayMin * 60 : undefined,
+        delaySec: expectedProg || shifted || delayMin === 0 ? (delayMin !== null ? delayMin * 60 : undefined) : undefined,
         platform: cleanText(item?.stop?.prognosis?.platform, 40) || cleanText(item?.stop?.platform, 40) || null,
         source: "opentransportdata-ch",
-        realtime: Boolean(progRaw || delayMin !== null),
+        realtime: Boolean(expectedProg || delayMin !== null),
       });
     })
     .filter(Boolean);

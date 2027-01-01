@@ -137,6 +137,22 @@ test("live rows: planned and forecast times are kept apart, rows without a time 
   assert.equal(swiss[0].realtime, true);
   assert.deepEqual([swiss[1].mode, swiss[1].realtime, swiss[1].delaySec], ["tram", false, 0]);
   assert.equal(swiss[2].mode, "ferry");
+
+  const swissMalformed = await fetchSwissStationboard("8503000", {
+    fetchImpl: async () =>
+      jsonResponse({
+        stationboard: [
+          null,
+          { category: "IC", number: "2", to: "Basel", stop: { departure: "2026-01-05T12:00:00+0100", delay: 1e15, prognosis: {} } },
+          { category: "IC", number: "3", to: "Chur", stop: { departure: "2026-01-05T12:10:00+0100", delay: 5, prognosis: { departure: "not-a-date" } } },
+        ],
+      }),
+  });
+  assert.equal(swissMalformed.length, 2);
+  assert.equal(swissMalformed[0].scheduled, "2026-01-05T11:00:00.000Z");
+  assert.equal(swissMalformed[0].expected, "2026-01-05T11:00:00.000Z");
+  assert.equal(swissMalformed[1].expected, "2026-01-05T11:15:00.000Z");
+  assert.equal(swissMalformed[1].expectedLocal, "12:15");
 });
 
 test("a UIC code outside Switzerland does not reach the Swiss live API", async () => {
