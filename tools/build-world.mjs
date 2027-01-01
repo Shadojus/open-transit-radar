@@ -7,8 +7,9 @@
  *     Rebuilds data/gtfs-feeds-world.json.gz from the Mobility Database catalog (CC0-1.0).
  *
  *   node tools/build-world.mjs stations
- *     Re-curates data/stations-world.json.gz in place: removes entries that describe the
- *     same station twice and recounts the totals. It does not harvest new stations.
+ *     Re-curates data/stations-world.json.gz in place: removes stations from sources without a
+ *     data licence and entries that describe the same station twice, then recounts the totals.
+ *     It does not harvest new stations.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -88,9 +89,12 @@ const fold = (s) =>
 const tokens = (s) => new Set(fold(s).split(" ").filter((t) => t.length >= 4));
 const sharesToken = (a, b) => [...tokens(a)].some((t) => tokens(b).has(t));
 
-/** Removes entries that describe one station twice. Curated hubs always win. */
+/** Station lists that publish no data licence must not be bundled. */
+const UNLICENSED_SOURCES = new Set(["amtraker"]);
+
+/** Removes unlicensed entries and entries that describe one station twice. Curated hubs always win. */
 export function curateWorldStations(world) {
-  const stations = world.stations.map((s) => ({ ...s }));
+  const stations = world.stations.filter((s) => !UNLICENSED_SOURCES.has(s.src)).map((s) => ({ ...s }));
   const dropped = new Set();
   const near = (a, b) => (Math.abs(a.lat - b.lat) > 0.01 ? Infinity : haversineKm(a.lat, a.lon, b.lat, b.lon));
 
@@ -107,10 +111,7 @@ export function curateWorldStations(world) {
         // A harvested copy of a curated hub
         if (km < 0.1 || sharesToken(a.n, b.n)) loser = curated[0] === a ? b : a;
       } else if (curated.length === 0) {
-        if (a.src === "amtraker" && b.src === "amtraker" && sharesToken(a.n, b.n)) {
-          // Amtrak and VIA Rail codes for the same platform
-          loser = String(a.amtrak).length <= String(b.amtrak).length ? b : a;
-        } else if (km < 0.2 && (fold(a.n).startsWith(fold(b.n)) || fold(b.n).startsWith(fold(a.n)))) {
+        if (km < 0.2 && (fold(a.n).startsWith(fold(b.n)) || fold(b.n).startsWith(fold(a.n)))) {
           loser = fold(a.n).length <= fold(b.n).length ? b : a;
         }
       }
@@ -128,7 +129,7 @@ export function curateWorldStations(world) {
   return {
     ...world,
     schema: "open-transit-radar/stations-world@1",
-    sources: (world.sources || []).filter((name) => !/MBTA/i.test(name) || used.has("mbta")),
+    sources: (world.sources || []).filter((name) => !/Amtraker/i.test(name) && (!/MBTA/i.test(name) || used.has("mbta"))),
     totalStations: kept.length,
     totalCountries: new Set(kept.map((s) => s.c)).size,
     stations: kept,

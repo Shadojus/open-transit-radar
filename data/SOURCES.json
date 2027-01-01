@@ -2,7 +2,7 @@
   "schema": "open-transit-radar/sources@1",
   "project": "@shadojus/open-transit-radar",
   "license": "MIT",
-  "updatedAt": "2026-12-24T00:00:00Z",
+  "updatedAt": "2027-01-01T00:00:00Z",
   "allowlistedLiveHosts": [
     "api.entur.io",
     "transport.opendata.ch"
@@ -209,15 +209,6 @@
       "url": "https://github.com/iRail/stations",
       "formats": ["CSV"],
       "attribution": "iRail (CC0-1.0)"
-    },
-    {
-      "id": "amtraker",
-      "name": "Amtraker v3 station list (data/stations-world.json.gz)",
-      "region": "US/CA",
-      "license": "No explicit data licence published; station codes, names and coordinates only",
-      "url": "https://amtraker.com/",
-      "formats": ["JSON"],
-      "attribution": "Station list via Amtraker; unofficial, not affiliated with Amtrak or VIA Rail"
     }
   ]
 }

@@ -94,7 +94,7 @@ export const MCP_TOOLS = [
   {
     name: "search_world_stations",
     description:
-      "Search the station gazetteer (Europe, USA, Canada) by name, city, UIC or Amtrak code. These stations have coordinates but no departures.",
+      "Search the station gazetteer (mostly Europe, plus major hubs worldwide) by name, city, UIC or Amtrak code. These stations have coordinates but no departures.",
     inputSchema: {
       type: "object",
       properties: {
