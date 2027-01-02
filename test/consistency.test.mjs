@@ -374,10 +374,11 @@ test("README, sources file and explorer agree with the data", () => {
   assert.deepEqual(sources.allowlistedLiveHosts, [...sdk.ALLOWED_LIVE_HOSTS]);
   assert.deepEqual(sources.liveCountries, [...sdk.LIVE_COUNTRIES]);
   const used = new Set(loadWorldStations().stations.map((s) => s.src));
-  for (const [src, id] of [["trainline", "trainline-stations"], ["irail", "irail-stations"], ["amtraker", "amtraker"]]) {
+  for (const [src, id] of [["trainline", "trainline-stations"], ["irail", "irail-stations"]]) {
     assert.equal(used.has(src), sources.sources.some((s) => s.id === id), `sources file and stations disagree on ${id}`);
   }
   assert.ok(!sources.sources.some((s) => s.id === "mbta-v3"), "no station comes from the MBTA API");
+  assert.deepEqual([...used].sort(), ["irail", "seed", "trainline"], "every station source has a data licence");
 
   const sandbox = { module: { exports: {} }, URL, Intl, console };
   vm.runInNewContext(read("docs/explorer.js"), sandbox);

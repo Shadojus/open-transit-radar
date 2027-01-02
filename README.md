@@ -8,7 +8,7 @@ Zero-dependency public transit toolkit: a GTFS → `node:sqlite` compiler with t
 - **GTFS → SQLite compiler** for `agency.txt`, `stops.txt`, `routes.txt`, `trips.txt`, `stop_times.txt`, `calendar.txt` and `calendar_dates.txt`. Files are read in chunks, so nationwide feeds fit in memory. Departure boards honour the feed's timezone, service exceptions, trips past midnight and the platforms of a station.
 - **Live departures** for Norway (`api.entur.io`) and Switzerland (`transport.opendata.ch`), behind a strict HTTPS allowlist
 - **World feed directory:** about 2,900 GTFS and GTFS-RT feeds in 83 countries from the [Mobility Database](https://mobilitydatabase.org/) (CC0-1.0)
-- **Station gazetteer:** about 2,000 stations in 41 countries (Europe, USA, Canada) with coordinates, timezone and UIC or Amtrak code
+- **Station gazetteer:** about 1,200 stations in 40 countries (mostly Europe) with coordinates, timezone and UIC code where known
 - **99 curated hubs** in `DE`, `AT`, `CH`, `FR`, `GB`, `NO`, `SE`, `FI`, `NL`, `US`, `JP`, `AU`, each with a sample departure board
 - **41 curated official feeds and portals** (gtfs.de, DELFI, OpenTransportData.swiss, Entur, SNCF, TfL, Trafiklab, HSL, OVapi, MTA, MBTA and more) with licence and access notes
 
@@ -144,7 +144,7 @@ Static page served by GitHub Pages: world map of the hubs, split-flap departure 
 See [data/SOURCES.json](data/SOURCES.json) for licences and attribution.
 
 - **World feed directory** (`data/gtfs-feeds-world.json.gz`): Mobility Database catalog, CC0-1.0. Retired feeds are left out, and realtime feeds carry the country of the schedule they belong to. Each listed feed keeps its own licence.
-- **Station gazetteer** (`data/stations-world.json.gz`): [Trainline EU Open Stations](https://github.com/trainline-eu/stations), which stays under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) as a database; [iRail stations](https://github.com/iRail/stations) (CC0); the Amtraker station list (no explicit data licence published); and the curated hubs.
+- **Station gazetteer** (`data/stations-world.json.gz`): [Trainline EU Open Stations](https://github.com/trainline-eu/stations), which stays under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) as a database; [iRail stations](https://github.com/iRail/stations) (CC0); and the curated hubs. Every source publishes an open data licence.
 - **Curated hubs, lines and feed notes** (`data/seed.json`, built from `tools/catalog.mjs`): MIT, like the code.
 
 ## Maintaining the data
@@ -152,7 +152,7 @@ See [data/SOURCES.json](data/SOURCES.json) for licences and attribution.
 ```bash
 npm run build:data                    # tools/catalog.mjs -> data/seed.json, docs/, python/
 node tools/build-world.mjs feeds      # refresh the world feed directory from the Mobility Database
-node tools/build-world.mjs stations   # remove duplicate stations, recount totals
+node tools/build-world.mjs stations   # remove unlicensed and duplicate stations, recount
 node tools/check-feeds.mjs            # check that the curated feed links still answer
 ```
 
